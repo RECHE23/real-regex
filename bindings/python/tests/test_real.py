@@ -995,11 +995,12 @@ class TestIntentionalDivergences(unittest.TestCase):
         run_region, which reach the VM by different paths.
 
         ONE DEGENERATE CASE IS DOCUMENTED RATHER THAN COPIED. On the EMPTY pattern with an inverted
-        region, re's `match` returns (pos, pos) while its own `search` and `fullmatch` return None,
-        and `x*` returns None from all three -- an inconsistency inside re, not a rule. Aligning
-        would mean reproducing an implementation accident its documentation does not promise, the
-        same call as the `sub`-callable-returning-None case. re's side is asserted too, so the day
-        CPython makes it consistent this test says so.
+        region, re's `match` returned (pos, pos) while its own `search` and `fullmatch` returned None,
+        and `x*` None from all three -- an inconsistency inside re, not a rule. Aligning would have
+        meant reproducing an implementation accident its documentation does not promise, the same
+        call as the `sub`-callable-returning-None case. CPython has since made it consistent (3.14.6
+        answers (1, 1), 3.14.11 None): re's `match` is held to either, its `search` and `fullmatch`
+        to None, and REAL's to None, which every CPython now agrees with or will.
         """
         import re as stdlib
 
@@ -1014,9 +1015,10 @@ class TestIntentionalDivergences(unittest.TestCase):
             with self.subTest(pos=pos, endpos=pos):
                 self.assertEqual(real.compile(r"x*").search("abc", pos, pos).span(), (pos, pos))
                 self.assertEqual(stdlib.compile(r"x*").search("abc", pos, pos).span(), (pos, pos))
-        # The documented exception, with re's own inconsistency pinned beside it.
+        # The documented exception: re's match by its version, the accident or the consistent None.
         self.assertIsNone(real.compile("").match("abc", 1, 0))
-        self.assertEqual(stdlib.compile("").match("abc", 1, 0).span(), (1, 1))
+        accident = stdlib.compile("").match("abc", 1, 0)
+        self.assertTrue(accident is None or accident.span() == (1, 1), accident)
         self.assertIsNone(stdlib.compile("").search("abc", 1, 0))
         self.assertIsNone(stdlib.compile("").fullmatch("abc", 1, 0))
 
