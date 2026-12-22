@@ -29,8 +29,8 @@ def _sciforge_include():
         import sciforge_build
         return sciforge_build.get_include()
     except ImportError:
-        raise SystemExit("sciforge headers introuvables : checkout RECHE23/sciforge en sibling, "
-                         "ou pip install sciforge-build, ou définir SCIFORGE_INCLUDE")
+        raise SystemExit("SciForge's headers were not found: check RECHE23/sciforge out beside this repository, "
+                         "pip install sciforge-build, or set SCIFORGE_INCLUDE")
 
 
 class build_py_with_headers(build_py):
