@@ -6,8 +6,10 @@
 // cases for the tie-break, empty exclusion, the assertion contract (dfa_error), and
 // the accessors.
 #include <cstdint>
+#include <exception>
 #include <optional>
 #include <random>
+#include <stdexcept>
 #include <string>
 #include <string_view>
 #include <vector>
@@ -262,4 +264,28 @@ TEST(dfa_program_view_and_regex_ctors_agree)
   const real::dfa via_views {std::span<const real::detail::program_view>(views)};
   EXPECT_EQ(via_regex.state_count(), via_views.state_count());
   EXPECT(same(via_regex.match("select * from t"), via_views.match("select * from t")));
+}
+
+// One handler takes every exception of REAL's own, its message the standard base's: a rejected pattern, and one no DFA holds.
+TEST(errors_have_one_root)
+{
+  const auto message = [](const char* pattern, bool as_dfa) -> std::string {
+                         try {
+                           const real::regex compiled {pattern};
+                           if (as_dfa) {
+                             (void)real::dfa_faithful(compiled);
+                           }
+                         }
+                         catch (const real::error& e) {
+                           const auto* standard {dynamic_cast<const std::exception*>(&e)};
+                           EXPECT(standard != nullptr && std::string {standard->what()} == e.what());
+                           return e.what();
+                         }
+                         return {};
+                       };
+  EXPECT(message("(a", false).starts_with("regex_error at "));
+  EXPECT(!message("a$", true).empty());
+  EXPECT(message("ab", true).empty());
+  EXPECT_THROWS(real::regex("(a"), std::exception);
+  EXPECT_THROWS((void)real::dfa_faithful(real::regex("a$")), std::runtime_error);
 }

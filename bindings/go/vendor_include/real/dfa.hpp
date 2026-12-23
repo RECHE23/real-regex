@@ -59,7 +59,7 @@ namespace real {
    * automaton past the state cap (65 536 states). Never a silent fallback: the caller decides, e.g. by
    * keeping that rule on the Pike VM.
    */
-  class dfa_error : public std::runtime_error
+  class dfa_error : public std::runtime_error, public error
   {
   public:
 
@@ -70,6 +70,15 @@ namespace real {
     explicit dfa_error(const std::string& message)
       : std::runtime_error(message)
     {}
+
+    /*!
+     * \brief The message.
+     * \return The message, valid for this object's lifetime.
+     */
+    [[nodiscard]] const char* what() const noexcept override
+    {
+      return std::runtime_error::what();
+    }
   };
 
   /*!
