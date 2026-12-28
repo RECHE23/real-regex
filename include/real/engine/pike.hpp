@@ -3089,11 +3089,13 @@ namespace real::detail {
     static constexpr void ensure_slot_size(OutSlots&   out,
                                            std::size_t n)
     {
-      if constexpr (requires { out.ensure_size(n); }) {
-        out.ensure_size(n); // at-least-n; never shrinks
+      if constexpr (requires { out.ensure_size(n, npos); }) {
+        // At-least-n; never shrinks. The whole-match pair is written by every caller, so its fill is dead work and
+        // takes the cheapest value; a group's slot a caller left out must read as unset.
+        out.ensure_size(n, n <= 2 ? std::size_t {0} : npos);
       }
       else if (out.size() < n) {
-        out.resize(n);      // std::vector (seam tests): grow only
+        out.resize(n, npos);      // std::vector (seam tests): grow only
       }
     }
 
@@ -6680,11 +6682,14 @@ namespace real::detail {
 
       /*!
        * \brief No-op: the pair is already at its final size.
-       * \param[in] n The requested size; must be 2, and is ignored.
+       * \param[in] n     The requested size; must be 2, and is ignored.
+       * \param[in] value What a new slot would hold; ignored.
        */
-      constexpr void resize(std::size_t n) noexcept
+      constexpr void resize(std::size_t n,
+                            std::size_t value) noexcept
       {
         static_cast<void>(n);
+        static_cast<void>(value);
       }
 
       /*!
@@ -7072,8 +7077,8 @@ namespace real::detail {
                                   std::size_t len,
                                   OutSlots&   out_slots) const
     {
-      // Saves write every live slot and group-0 end is always cand+len: size once, no npos fill. An
-      // assertion failure still assigns npos.
+      // Saves write every slot a route's program has and group-0 end is always cand+len: size once, no npos
+      // fill. An assertion failure still assigns npos.
       ensure_slot_size(out_slots, prog_.slot_count);
       std::size_t consumed {};
       for (const instr& instruction : prog_.code) {

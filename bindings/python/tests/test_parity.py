@@ -1435,6 +1435,53 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TestDroppedGroupParity(unittest.TestCase):
+    """A capturing group under `{0}` compiles to nothing, yet it counts, and reads as unset."""
+
+    PATTERNS = ["(a){0}b", "(a){0}b|c", "(a){0}(b)", "(b)(a){0}", "(a){0}foo|bar", "(a){0}[bc]", "b+(a){0}",
+                r"(?:(a)x){0}\w+", "(?P<n>a){0}b(c)?", "((a){0}){2}b", "((a)|b){0}c+", r"(a){0}\d\d", "(a){0}(a)",
+                "x*(a){0}", "(a){0}", "b(a){0}$", "(?i)(a){0}foo", "(?>(a){0}b)", "(a){0}+b"]
+    SUBJECTS = ["", "b", "xxb", "ab", "foo", "bar", "xc", "aab b", "cc12", "xfoo\n"]
+
+    @staticmethod
+    def facts(match):
+        """Every group accessor's answer."""
+        if match is None:
+            return None
+        count = match.re.groups
+        return (match.regs, match.groups(), match.groupdict(), match.lastindex, match.lastgroup,
+                [match.span(g) for g in range(count + 1)], [match.start(g) for g in range(count + 1)],
+                [match.group(g) for g in range(count + 1)], [match[g] for g in range(count + 1)],
+                match.expand("".join(r"<\g<%d>>" % g for g in range(count + 1))))
+
+    def test_a_group_under_zero_is_unset(self):
+        """Every route answers as `re`, for str and bytes."""
+        for pattern in self.PATTERNS:
+            for encode in (str, lambda x: x.encode()):
+                ours, theirs = real.compile(encode(pattern)), re.compile(encode(pattern))
+                if encode is not str:
+                    self.assertEqual(ours.groups, theirs.groups)
+                for subject in map(encode, self.SUBJECTS):
+                    with self.subTest(pattern=pattern, subject=subject):
+                        for name in ("search", "match", "fullmatch"):
+                            a, b = getattr(ours, name)(subject), getattr(theirs, name)(subject)
+                            if encode is str:
+                                self.assertEqual(self.facts(a), self.facts(b))
+                            else:
+                                self.assertEqual(a and a.regs, b and b.regs)
+                        self.assertEqual([m.regs for m in ours.finditer(subject)], [m.regs for m in theirs.finditer(subject)])
+                        self.assertEqual(ours.findall(subject), theirs.findall(subject))
+
+    def test_an_anchored_member_of_a_large_set(self):
+        """A fused set answers an anchored member at offset 0 alone, as the member's own search."""
+        patterns = ["^a"] + ["b%d" % i for i in range(55)]
+        group = real.RegexSet(patterns)
+        for subject in ("a", "xa", "ax", "xb7", "", "x" * 100 + "a"):
+            want = [i for i, p in enumerate(patterns) if re.search(p, subject)]
+            self.assertEqual(group.which(subject), want)
+            self.assertEqual(group.is_match(subject), bool(want))
+
+
 class TestCharOffsetScaling(unittest.TestCase):
     """`.start()`/`.end()`/`.span()` over a finditer must stay LINEAR on a non-ASCII subject.
 

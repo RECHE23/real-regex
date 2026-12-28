@@ -530,7 +530,9 @@ REAL_COLD MatchObject* new_cyclic_match(Py_ssize_t nitems) {
 
 PyObject* make_match(PatternObject* pat, PyObject* subject, const auto& match,
                      Py_ssize_t pos, Py_ssize_t endpos, char_cursor* cursor = nullptr) {
-    const auto nslots = static_cast<Py_ssize_t>(2 * match.size());
+    // Every group the pattern counts, whatever the engine sized: resolve_group admits an index up to it.
+    const std::size_t groups = pat->rx->group_count() + 1;
+    const auto        nslots = static_cast<Py_ssize_t>(2 * groups);
     const bool cyclic = pat->cyclic || may_cycle(subject);
     auto*      obj    = cyclic ? new_cyclic_match(2 * nslots)
                                : PyObject_NewVar(MatchObject, reinterpret_cast<PyTypeObject*>(match_type), 2 * nslots);
@@ -549,8 +551,8 @@ PyObject* make_match(PatternObject* pat, PyObject* subject, const auto& match,
     obj->subject = Py_NewRef(subject);
     obj->pattern = Py_NewRef(reinterpret_cast<PyObject*>(pat));
     Py_ssize_t* const bytes = byte_spans(obj);
-    for (std::size_t group = 0; group < match.size(); ++group) {
-        const std::size_t start = match.start(group);
+    for (std::size_t group = 0; group < groups; ++group) {
+        const std::size_t start = match.start(group);  // npos past match.size()
         bytes[2 * group] = start == real::npos ? -1 : static_cast<Py_ssize_t>(start);
         bytes[(2 * group) + 1] = start == real::npos ? -1 : static_cast<Py_ssize_t>(match.end(group));
     }

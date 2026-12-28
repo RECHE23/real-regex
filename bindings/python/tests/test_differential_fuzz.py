@@ -130,10 +130,10 @@ _CLASSES_STR_ONLY = ["[é]", "[éàü]", "[à-ÿ]", "[a-zé]", "[^é]", "[^à-ÿ
 
 _CLASSES = _CLASSES_ASCII + _CLASSES_STR_ONLY
 
-_QUANTS = ["", "*", "+", "?", "??", "*?", "+?", "{2}", "{1,3}", "{2,}", "{0,2}"]
+_QUANTS = ["", "*", "+", "?", "??", "*?", "+?", "{2}", "{1,3}", "{2,}", "{0,2}", "{0}"]
 # Quantifiers that cannot repeat (so cannot create a nullable loop). Anything
 # else establishes a "looping context" whose body must always consume.
-_NONLOOP_QUANTS = ["", "?", "??"]
+_NONLOOP_QUANTS = ["", "?", "??", "{0}"]  # `{0}` drops its body, a capturing group included
 # Possessive quantifiers (Tier 1): a bare atom or one wrapped in exactly one capturing
 # group only -- REAL rejects a possessive/atomic construct over any compound body, which the
 # harness's existing "REAL declines by design, skip" path (below) already handles gracefully,
@@ -620,9 +620,9 @@ class TestDifferentialFuzz(unittest.TestCase):
                 pos = rng.randint(0, len(text))
                 endpos = rng.randint(pos, len(text) + 2)  # may exceed len -> clamped, like re
                 # An empty search region (endpos == pos) places zero-width assertions
-                # (\b, \B, ...) on a virtual empty string, whose match re changed in 3.11
+                # (\b, \B, ...) on a virtual empty string, whose match re changed in 3.14
                 # (\B went None -> (k, k)); REAL follows the modern, by-definition behaviour
-                # and so disagrees with re < 3.11. Mirror the empty-text skip above and
+                # and so disagrees with re < 3.14. Mirror the empty-text skip above and
                 # compare only a non-empty region; the desired behaviour for the empty case
                 # is pinned explicitly, independent of re's version, in test_real.py.
                 compare_region = endpos > pos

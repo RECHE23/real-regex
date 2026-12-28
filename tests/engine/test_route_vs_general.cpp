@@ -478,3 +478,88 @@ TEST(route_vs_general_knob_cartesian)
   EXPECT(n >= 22000);
   reset_knobs();
 }
+
+namespace {
+  // A pattern whose group `dropped` sits under a count of zero, and the same pattern without it. `shift` is how
+  // many of the pattern's groups are dropped ahead of the twin's own.
+  struct dropped_group
+  {
+    std::string_view pat;
+    std::string_view twin;
+    std::size_t      dropped;
+    std::size_t      shift;
+  };
+
+  constexpr dropped_group k_dropped[] {
+    {.pat = "(a){0}b", .twin = "b", .dropped = 1, .shift = 1},
+    {.pat = "(a){0}b|c", .twin = "b|c", .dropped = 1, .shift = 1},
+    {.pat = "(a){0}foo|bar", .twin = "foo|bar", .dropped = 1, .shift = 1},
+    {.pat = "(a){0}[bc]", .twin = "[bc]", .dropped = 1, .shift = 1},
+    {.pat = "b+(a){0}", .twin = "b+", .dropped = 1, .shift = 1},
+    {.pat = "(?:(a)x){0}\\w+", .twin = "\\w+", .dropped = 1, .shift = 1},
+    {.pat = "(a){0}(b)", .twin = "(b)", .dropped = 1, .shift = 1},
+    {.pat = "(b)(a){0}", .twin = "(b)", .dropped = 2, .shift = 0},
+    {.pat = "((a){0}b){2}", .twin = "(b){2}", .dropped = 2, .shift = 0},
+    {.pat = "b(a){0}$", .twin = "b$", .dropped = 1, .shift = 1},
+    {.pat = "\\bb(a){0,0}", .twin = "\\bb", .dropped = 1, .shift = 1},
+    {.pat = "(a){0}\\d\\d", .twin = "\\d\\d", .dropped = 1, .shift = 1},
+    {.pat = "\\w+,(a){0}", .twin = "\\w+,", .dropped = 1, .shift = 1},
+    {.pat = "(?i)(a){0}foo", .twin = "(?i)foo", .dropped = 1, .shift = 1},
+    {.pat = "x*(a){0}", .twin = "x*", .dropped = 1, .shift = 1},
+  };
+
+  constexpr std::string_view k_dropped_subjects[] {"", "b", "xxb", "abb", "foo", "xbar", "cbc", "ab,cd 12", "b\n"};
+
+  // Whether `m` is the twin's match, with the dropped group counted and unset.
+  template <typename Match, typename Twin>
+  bool matches_as_the_twin(const dropped_group& d,
+                           const Match&         m,
+                           const Twin&          twin)
+  {
+    if (m.matched() != twin.matched()) {
+      return false;
+    }
+    if (!m.matched()) {
+      return true;
+    }
+    bool same {m.size() == twin.size() + 1U && m.start(0) == twin.start(0) && m.end(0) == twin.end(0)
+               && m.start(d.dropped) == real::npos && m.end(d.dropped) == real::npos && m.spans().size() == 2U * m.size()};
+    for (std::size_t g {1}; g < twin.size(); ++g) {
+      same = same && m.start(g + d.shift) == twin.start(g) && m.end(g + d.shift) == twin.end(g);
+    }
+    return same;
+  }
+}
+
+// `(a){0}` compiles to nothing, yet its group counts: whatever route answers, the result holds it, unset. The routes
+// write the slots the code saves and no other; one left the group at offset 0, others sized the result without it.
+TEST(a_group_under_a_zero_count_is_counted_and_unset)
+{
+  for (const dropped_group& d : k_dropped) {
+    const real::regex re   {d.pat};
+    const real::regex twin {d.twin};
+    for (const std::string_view s : k_dropped_subjects) {
+      EXPECT(matches_as_the_twin(d, re.search(s), twin.search(s)));
+      EXPECT(matches_as_the_twin(d, re.match(s), twin.match(s)));
+      EXPECT(matches_as_the_twin(d, re.fullmatch(s), twin.fullmatch(s)));
+      auto       at   {re.find_iter(s)};
+      auto       wat  {twin.find_iter(s)};
+      auto       it   {at.begin()};
+      auto       wit  {wat.begin()};
+      while (it != at.end() && wit != wat.end()) {
+        EXPECT(matches_as_the_twin(d, *it, *wit));
+        ++it;
+        ++wit;
+      }
+      EXPECT((it == at.end()) == (wit == wat.end()));
+    }
+  }
+}
+
+// The same at compile time, where the slots are a fixed array.
+TEST(a_group_under_a_zero_count_is_unset_in_a_static_regex)
+{
+  constexpr auto m {real::static_regex<"(a){0}b|c"> {}.search("xb")};
+  static_assert(m.matched() && m.size() == 2U && m.start(0) == 1U && m.start(1) == real::npos && m.end(1) == real::npos);
+  EXPECT_EQ(m.size(), 2U);
+}

@@ -148,20 +148,24 @@ namespace real {
        * \brief Ensures at least \p count live elements without re-filling or shrinking.
        *
        * Reused capture storage already holds the slot count after the first match and the writer
-       * overwrites every used index, so a full \ref assign of \c npos would be dead work. New elements
-       * are NOT written: the caller writes every slot it later reads. Never shrinks: a multi-group path
-       * may already be sized to \c slot_count before a span write.
+       * overwrites every used index, so a full \ref assign of \c npos would be dead work. Never shrinks: a
+       * multi-group path may already be sized to \c slot_count before a span write.
        *
        * \param[in] count Minimum size.
+       * \param[in] value What a new element holds until it is written.
        * \throws std::length_error if \p count exceeds the capacity `Cap`.
        */
-      constexpr void ensure_size(std::size_t count)
+      constexpr void ensure_size(std::size_t count,
+                                 const T&    value)
       {
         if (size_ >= count) {
           return;
         }
         if (count > Cap) {
           throw std::length_error("static_vec overflow");
+        }
+        for (std::size_t i = size_; i < count; ++i) {
+          data_[i] = value;
         }
         size_ = count;
       }
@@ -555,11 +559,13 @@ namespace real {
       /*!
        * \brief Ensures at least \p count live elements without re-filling or shrinking.
        *
-       * Same contract as \ref static_vec::ensure_size, except that the new tail is value-initialized.
+       * Same contract as \ref static_vec::ensure_size.
        *
        * \param[in] count Minimum size.
+       * \param[in] value What a new element holds until it is written.
        */
-      constexpr void ensure_size(std::size_t count)
+      constexpr void ensure_size(std::size_t count,
+                                 const T&    value)
       {
         if (size_ >= count) {
           return;
@@ -570,14 +576,14 @@ namespace real {
         for (std::size_t i = size_; i < count; ++i) {
           if (std::is_constant_evaluated()) {
             if (is_heap_) {
-              std::construct_at(&storage_.heap_ptr[i], T {});
+              std::construct_at(&storage_.heap_ptr[i], value);
             }
             else {
-              inline_data()[i] = T {};
+              inline_data()[i] = value;
             }
           }
           else {
-            std::construct_at(&data_[i], T {});
+            std::construct_at(&data_[i], value);
           }
         }
         size_ = count;
