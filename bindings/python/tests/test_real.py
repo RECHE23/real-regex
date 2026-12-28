@@ -874,8 +874,8 @@ class TestIntentionalDivergences(unittest.TestCase):
     #
     # A ceiling rather than equality for a second reason: re itself moves -- and not only over
     # time. The supported interpreters disagree with each OTHER right now, so the ceiling is per
-    # minor version. 3.11 still has `re.TEMPLATE`, so `(?t)a` compiles there and is an unknown
-    # extension from 3.12 on; that one deleted flag accounts for all six of 3.11's extra
+    # minor version. 3.11 and 3.12 still have `re.TEMPLATE`, so `(?t)a` compiles there and is an
+    # unknown extension from 3.13 on; that one deleted flag accounts for all six of their extra
     # divergences. Calibrating on one interpreter and shipping is what made this test red on the
     # 3.11 CI leg while green locally on 3.14 -- a single ceiling would have to be the maximum,
     # which would leave 3.14 six divergences of slack.
@@ -889,7 +889,7 @@ class TestIntentionalDivergences(unittest.TestCase):
     #: Per (major, minor) of the running interpreter. An unlisted version falls back to the
     #: highest known ceiling: a NEW CPython must not turn this red before anyone has looked at it,
     #: but it must not silently relax either -- so the fallback is the max and the miss is printed.
-    _FLAG_BRANCH_DIVERGENCE_CEILING = {(3, 11): 57, (3, 12): 51, (3, 13): 51, (3, 14): 51}
+    _FLAG_BRANCH_DIVERGENCE_CEILING = {(3, 11): 57, (3, 12): 57, (3, 13): 51, (3, 14): 51}
 
     def test_flag_branch_divergences_do_not_grow(self):
         r"""Sweep the whole flags branch against re and cap the count of differences."""

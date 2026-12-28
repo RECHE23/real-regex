@@ -116,7 +116,7 @@ stays the single byte `0xE9`. In `bytes` mode \xHH is always the raw byte, in a 
 
 By definition an empty string has no word boundary, so \B (not-a-boundary) matches at
 position 0 while \b does not. REAL implements this by-definition behaviour, which is
-also `re`'s since Python 3.11 (`re` < 3.11 had the opposite quirk for \B on the empty
+also `re`'s since Python 3.14 (`re` < 3.14 had the opposite quirk for \B on the empty
 string). The differential fuzzer therefore cannot use `re` as an oracle on an empty
 region and skips it; the assertions pin REAL's behaviour directly.
 

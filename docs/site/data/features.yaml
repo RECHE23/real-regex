@@ -61,7 +61,7 @@ categories:
         pattern: "\\d+\\w*\\s?"
       - construct: "Anchors `^ $ \\b \\B`"
         status: supported
-        note: "`\\b`/`\\B` on an empty region follow Python 3.11+ by-definition semantics"
+        note: "`\\b`/`\\B` on an empty region follow Python 3.14+ by-definition semantics"
         link: "differences-from-re#div_boundary"
         pattern: "^\\bfoo\\b$"
       - construct: "Quantifiers `* + ? {m,n}` (greedy/lazy)"

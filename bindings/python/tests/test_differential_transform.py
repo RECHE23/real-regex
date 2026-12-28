@@ -156,14 +156,14 @@ def _invoke(module, kind, pattern, subject, extra, flags):
 #: `test_every_oracle_quirk_actually_fires` fails if one stops applying -- an excuse that no longer
 #: excuses anything is a hole, not a courtesy.
 #:
-#: `\B` matched nothing in an empty subject before 3.12 and matches there from 3.12 on. This engine
+#: `\B` matched nothing in an empty subject before 3.14 and matches there from 3.14 on. This engine
 #: has always matched, which is also what ECMAScript says, so the rule did not move here.
-_QUIRK_EMPTY_B = "re before 3.12: \\B does not match in an empty subject"
+_QUIRK_EMPTY_B = "re before 3.14: \\B does not match in an empty subject"
 
 
 def _oracle_quirk(pattern, subject):
     """The reason this interpreter's `re` is expected to disagree here, or None."""
-    if sys.version_info < (3, 12) and not subject:
+    if sys.version_info < (3, 14) and not subject:
         needle = rb"\B" if isinstance(pattern, bytes) else r"\B"
         if needle in pattern:
             return _QUIRK_EMPTY_B
@@ -232,7 +232,7 @@ class TestTransformationSurfacesMatchRe(unittest.TestCase):
         self.assertEqual(ours, [(0, 0)],
                          "this engine no longer matches \\B in an empty subject; the quirk excuses "
                          "a divergence that has changed sides")
-        if sys.version_info < (3, 12):
+        if sys.version_info < (3, 14):
             self.assertEqual(empty_b, [],
                              "re now matches \\B in an empty subject on this interpreter, so the "
                              "quirk excuses nothing and must go")
