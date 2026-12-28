@@ -4,6 +4,13 @@ Per-train benchmark-impact log: the journal of what each release train measurabl
 
 ## Unreleased
 
+**THE TABLES ARE NOT RE-RUN, AND THE STAMP STAYS AT `2026.10.16` + tree `461648d8`.**
+- **§A / §E / §Unicode / §B**: no benchmarked row changes route (none has a group under a count of zero, which now leaves
+  the pattern to the general engine, nor a set searched in one pass).
+  `bench-layout-min` against 2026.11.0 judges every row indistinguishable from layout noise on arm64, and `check-fixed-cost`
+  counts the same instructions a call as 2026.11.0 on x86-64. A fill of each new capture slot, tried for those groups,
+  cost `[a-z]` 19 % and `.` over Unicode 5 %, a test that skips it as much: the slots stay unfilled, every route writing its own.
+
 ## 2026.11.0 — 2026-11-21
 
 **THE TABLES ARE NOT RE-RUN, AND THE STAMP STAYS AT `2026.10.16` + tree `461648d8`.**
