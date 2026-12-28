@@ -9,9 +9,10 @@ their inline-letter equivalents), ``match_semantics`` (which match a search
 returns), ``fixed_string`` (the compile-time pattern literal behind
 ``static_regex``), ``limits`` (one pattern's resource limits, lowered per
 call, as SECURITY.md advises a service compiling patterns it did not write),
-and ``regex_error`` with its machine-readable ``error_kind`` (the exception
-every rejection raises -- never a silent divergence). Data types: no runtime
-cost of their own.
+``regex_error`` with its machine-readable ``error_kind`` (the exception
+every rejection raises -- never a silent divergence), and ``error``, the base
+it shares with ``dfa_error``: ``catch (const real::error&)`` takes either. Data
+types: no runtime cost of their own.
 
 The everyday flags are ``icase``, ``multiline``, ``dotall``, ``ascii`` and
 ``verbose`` -- the same letters as ``(?imsxa)`` in the pattern. ``bytes``,
@@ -35,6 +36,10 @@ Interface
 .. doxygenstruct:: real::limits
    :project: real
    :members:
+
+.. doxygenclass:: real::error
+   :project: real
+   :members: what
 
 .. doxygenclass:: real::regex_error
    :project: real

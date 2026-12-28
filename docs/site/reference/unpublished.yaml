@@ -45,6 +45,10 @@ real::dfa_fidelity:
   publish_all: three public fields -- outcome, first unproven rule, witness
 real::fixed_string:
   publish_all: NTTP helper; view() and data are the whole type
+real::error:
+  error: defaulted; the class is abstract
+  operator=: defaulted
+  ~error: defaulted
 real::regex_error:
   publish_all: exception surface; kind/what/position are the whole type
 real::limits:
