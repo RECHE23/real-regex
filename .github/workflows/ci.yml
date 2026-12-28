@@ -526,3 +526,38 @@ jobs:
       runner-mode: hosted
       enable-macos: true
       enable-windows: true
+
+  # The versions between, whose `re` differs from both ends (`\B` in an empty subject turned at 3.14, not before): on
+  # Linux alone, the abi3 binding being one build for all.
+  python-between:
+    needs: preflight
+    uses: RECHE23/sciforge/.github/workflows/python-cpp.yml@v2026.10.7
+    with:
+      python-versions: '["3.12","3.13"]'
+      sciforge-ref: v2026.10.7
+      deps: '[]'
+      # As the job above; the property oracle is asked for there.
+      pre-install: 'regex==2025.9.1'
+      test-cmd: 'python -m unittest discover -s bindings/python/tests'
+      runner-mode: hosted
+      enable-macos: false
+      enable-windows: false
+
+  # The sdist's floor versions, exactly, without build isolation: a floor nothing installs drifts under the metadata.
+  python-build-floor:
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - name: Build with the oldest build requirements pyproject.toml admits
+        run: |
+          python -c 'import tomllib; print("\n".join(r.replace(">=", "==") for r in tomllib.load(open("pyproject.toml", "rb"))["build-system"]["requires"]))' > floor.txt
+          cat floor.txt
+          python -m pip install -r floor.txt
+          python -m pip install --no-build-isolation .
+      - name: Import what it built
+        run: cd /tmp && python -c 'import real; assert real.search("(a){0}b", "xb").span(1) == (-1, -1)'
