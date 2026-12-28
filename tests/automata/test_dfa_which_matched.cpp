@@ -1,4 +1,5 @@
 // Stage-2 S2a: multi-accept unanchored which_matched vs N×search oracle.
+#include <algorithm>
 #include <chrono>
 #include <cstdint>
 #include <string>
@@ -163,4 +164,41 @@ TEST(which_matched_skip_disabled_when_nullable_rule)
   EXPECT(!d.has_first_byte_skip());
   const auto hit    {d.which_matched("xx needle yy")};
   EXPECT(hit[0]);
+}
+
+// A rule anchored at offset 0 is out of reach once a byte is passed, whether the walk reads it or jumps over it:
+// the first-byte skip kept the start state, and read the byte it stopped at as if it stood at offset 0.
+TEST(which_matched_skip_leaves_the_anchored_rules_behind)
+{
+  const std::vector<std::vector<std::string>> sets {
+    {"^a", "b"}, {R"(\Ab)", "a"}, {"^(?:a|bc)", "c"}, {"^a"}, {"^a", R"(\Ab)"},
+    {"^ab", "b", "c", "d", "e", "f"}, {"^a|b", "ca"}, {"a", "b"},
+  };
+  std::vector<std::string> subjects {"", "a", "b", "ab", "bc", "xa", "xb", "xbc", "xab", "axa", "xxbxa", "xc", "cab"};
+  for (const std::string_view tail : {"a", "b", "bc", "ab"}) {
+    subjects.push_back(std::string(31, 'x') + std::string {tail}); // each side of the skip's probe
+    subjects.push_back(std::string(33, 'x') + std::string {tail});
+    subjects.push_back(std::string(5000, 'x') + std::string {tail});
+  }
+  for (const auto& raw : sets) {
+    const std::vector<real::regex> pats(raw.begin(), raw.end());
+    const real::dfa                d {std::span<const real::regex>(pats), real::dfa_mode::which_matched};
+    EXPECT(d.has_first_byte_skip());
+    for (const std::string& text : subjects) {
+      const auto want {nwalk_which(pats, text)};
+      EXPECT(d.which_matched(text, true) == want);
+      EXPECT(d.which_matched(text, false) == want);
+      const bool any {std::ranges::find(want, true) != want.end()};
+      EXPECT_EQ(d.any_matched(text, true), any);
+      EXPECT_EQ(d.any_matched(text, false), any);
+    }
+  }
+}
+
+TEST(any_matched_answers_a_nullable_rule_and_an_empty_set)
+{
+  const std::vector<real::regex> nullable {real::regex {"q"}, real::regex {"a*"}};
+  EXPECT(real::dfa(std::span<const real::regex>(nullable), real::dfa_mode::which_matched).any_matched(""));
+  const std::vector<real::regex> none;
+  EXPECT(!real::dfa(std::span<const real::regex>(none), real::dfa_mode::which_matched).any_matched("a"));
 }

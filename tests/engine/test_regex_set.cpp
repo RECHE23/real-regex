@@ -4,6 +4,7 @@
 // so the unit suite stays free of RE2 link requirements.
 #include <algorithm>
 #include <array>
+#include <chrono>
 #include <span>
 #include <string>
 #include <string_view>
@@ -459,4 +460,70 @@ TEST(regex_set_byte_filter_skips_and_agrees_with_the_n_walk)
   EXPECT(set.matches(hit, 0, 6U) == oracle(hit, 0, 6U));   // "line: " — WARN is past the region
   EXPECT(set.matches(hit, 6U, real::npos) == oracle(hit, 6U, real::npos));
   EXPECT_EQ(set.is_match(hit, 0, 6U), false);
+}
+
+namespace {
+  // `n` members, the first anchored at offset 0.
+  std::vector<std::string> anchored_first(std::size_t n)
+  {
+    std::vector<std::string> pats {"^a", R"(\Ab9)", "^(?:a|bc)"};
+    while (pats.size() < n) {
+      pats.push_back("b" + std::to_string(pats.size()) + "z");
+    }
+    return pats;
+  }
+}
+
+// An anchored member of a fused set matches at offset 0 alone, before the set fuses and after.
+TEST(regex_set_anchored_members_answer_as_their_own_search)
+{
+  const std::string filler(std::size_t {1} << 20U, 'x');
+  for (const std::size_t n : {std::size_t {56}, std::size_t {24}}) {
+    const auto                          pats  {anchored_first(n)};
+    const std::vector<std::string_view> views (pats.begin(), pats.end());
+    const real::regex_set               set   {std::span<const std::string_view> {views}};
+    for (int round {0}; round < 2; ++round) {
+      for (const std::string& text : {std::string {"a"}, std::string {"xa"}, std::string {"xb9"}, std::string {"b9"}, std::string {"xbc"},
+                                      std::string {"bc"}, std::string {"xb7z"}, std::string {""}, filler.substr(0, 100) + "a"}) {
+        std::vector<std::size_t> want;
+        for (std::size_t i {0}; i < pats.size(); ++i) {
+          if (real::regex(pats[i]).search(text)) {
+            want.push_back(i);
+          }
+        }
+        EXPECT(set.which(text) == want);
+        EXPECT_EQ(set.is_match(text), !want.empty());
+      }
+      EXPECT(set.which(filler).empty()); // walks past the deferred budget
+      EXPECT(set.which(filler).empty());
+      EXPECT(set.uses_fused());
+    }
+  }
+}
+
+// is_match stops at its first hit on the fused path too: a thousand calls that hit in the first bytes of a large
+// subject take less than ten scans of it.
+TEST(regex_set_fused_is_match_stops_at_the_first_hit)
+{
+  const auto                          pats  {anchored_first(56)};
+  const std::vector<std::string_view> views (pats.begin(), pats.end());
+  const real::regex_set               set   {std::span<const std::string_view> {views}};
+  EXPECT(set.uses_fused());
+  std::string text                          {"b7z"};
+  for (std::size_t i {0}; i < (std::size_t {1} << 20U); ++i) {
+    text += (i % 2U) == 0 ? 'b' : 'q'; // no jump over these
+  }
+  using clock = std::chrono::steady_clock;
+  std::size_t hits   {0};
+  const auto  t0     {clock::now()};
+  for (int i {0}; i < 1000; ++i) {
+    hits += set.is_match(text) ? 1U : 0U;
+  }
+  const auto  t1     {clock::now()};
+  for (int i {0}; i < 10; ++i) {
+    hits += set.which(text).size();
+  }
+  const auto  t2     {clock::now()};
+  EXPECT_EQ(hits, 1010U);
+  EXPECT(t1 - t0 < t2 - t1);
 }
