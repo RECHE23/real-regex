@@ -67,7 +67,7 @@ include $(ROOT)/mk/common.mk
 # Vendored in-repo (see mk/help.mk for why this is never a hard include toward sciforge).
 include mk/help.mk
 
-.PHONY: release-bump go-release-tag release-tag-body gate-skips-reset gate-skips-report docs-site-gate-or-skip misra-x86-root stubtest-or-skip go-or-skip lint-gate \
+.PHONY: check-conformance release-bump go-release-tag release-tag-body gate-skips-reset gate-skips-report docs-site-gate-or-skip misra-x86-root stubtest-or-skip go-or-skip lint-gate \
         test-gcc-or-skip lint-changed-root push-tools push-docs push-engine
 .PHONY: all build test sanitize coverage coverage-build coverage-html coverage-check \
 	full-local-gate-impl gcc-check route-probe alloc-probe alloc-cold-probe ac-regime sabotage-sweep sabotage-help check-blind-guard blind-guards \
@@ -253,6 +253,12 @@ doc-no-coverage:
 # abi3 .so must exist before sphinx imports it.
 docs-site: python-build
 	@$(MAKE) -C docs docs-site
+
+# The public suites against re, and docs/TESTS.md's counts of them: a correction moves a count too.
+check-conformance: python-build
+	@mkdir -p $(BUILD)
+	@$(PYTHON) tests/corpora/run_conformance.py > $(BUILD)/conformance.log 2>&1 || { tail -12 $(BUILD)/conformance.log; exit 1; }
+	@tail -1 $(BUILD)/conformance.log
 
 docs-site-gate: python-build
 	@$(MAKE) coverage-html
@@ -853,7 +859,7 @@ push-docs:
 push-engine:
 	@$(if $(call touched,include),echo "── engine checks (include/ touched)" && $(MAKE) check-fixed-cost && $(MAKE) doc-check && $(MAKE) gcc-check \
 	   && $(MAKE) misra && $(MAKE) -C tools misra-x86 && $(MAKE) c-test && $(MAKE) example-check && $(MAKE) matrix-gate \
-	   && $(MAKE) fowler-compat && $(MAKE) exhaustive-compat && $(MAKE) fuzz-routes && $(MAKE) python-test \
+	   && $(MAKE) fowler-compat && $(MAKE) exhaustive-compat && $(MAKE) fuzz-routes && $(MAKE) python-test && $(MAKE) check-conformance \
 	   && { if command -v go >/dev/null 2>&1; then $(MAKE) go-check-vendor; else echo "push-engine: go absent -- CI checks the vendored headers"; fi; },echo "push-engine: include/ untouched -- engine checks skipped")
 
 full-local-gate: ## [gates] Every check (the release tier, by its former name; GATE_STRICT=1 refuses to pass with any step skipped)
@@ -1135,7 +1141,7 @@ QUALITY_PUSH    := check-workflows version-check check-public-tu check-no-simd c
                    push-engine coverage
 QUALITY_RELEASE := check-bench-stamp check-fixed-cost check-sabotage check-blind-guard doc-check gcc-check \
                    docs-site-gate-or-skip misra misra-x86-root c-test example-check matrix-gate fowler-compat \
-                   exhaustive-compat fuzz-routes rust-test rust-clippy rust-publish-check python-test stubtest-or-skip \
+                   check-conformance exhaustive-compat fuzz-routes rust-test rust-clippy rust-publish-check python-test stubtest-or-skip \
                    go-or-skip lint-gate test-gcc-or-skip sanitize coverage-check
 -include $(SCIFORGE_MAKE)/quality.mk
 
