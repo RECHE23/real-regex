@@ -4,6 +4,8 @@ Per-train benchmark-impact log: the journal of what each release train measurabl
 
 ## Unreleased
 
+## 2026.12.0 — 2026-12-28
+
 **THE TABLES ARE NOT RE-RUN, AND THE STAMP STAYS AT `2026.10.16` + tree `461648d8`.**
 - **§A / §E / §Unicode / §B**: no benchmarked row changes route (none has a group under a count of zero, which now leaves
   the pattern to the general engine, nor a set searched in one pass).
