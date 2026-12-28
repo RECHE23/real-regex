@@ -41,9 +41,9 @@ resolves to exactly one status:
   a raw-byte or non-UTF-8 haystack); filtered at import and counted.
 - **bug** — an unexplained disagreement with `re`.
 
-**Result — 746 / 800 in-contract cases pass, 54 documented divergences, 0 bugs.**
+**Result — 747 / 800 in-contract cases pass, 53 documented divergences, 0 bugs.**
 
-In-contract means scored against `re`: a pass, a documented divergence, or a bug. Filtered (API we do not offer) and `out_of_contract` (origin semantics the oracle does not share) are counted apart. The 54 divergences are not silent — `run_conformance.py` maps each to a `divergences.dox` section (`div_property` for `\p{…}`, `div_inline_flags` for `(?U)`, `div_empty_iteration_capture` for the nullable-loop residue). A published count this runner does not reproduce is a red.
+In-contract means scored against `re`: a pass, a documented divergence, or a bug. Filtered (API we do not offer) and `out_of_contract` (origin semantics the oracle does not share) are counted apart. The 53 divergences are not silent — `run_conformance.py` maps each to a `divergences.dox` section (`div_property` for `\p{…}`, `div_inline_flags` for `(?U)`, `div_empty_iteration_capture` for the nullable-loop residue). A published count this runner does not reproduce is a red.
 
 | Corpus | In-contract pass | intentional_divergence | out_of_contract | filtered |
 | --- | --- | --- | --- | --- |
@@ -54,7 +54,7 @@ In-contract means scored against `re`: a pass, a documented divergence, or a bug
 | rust/word-boundary-special | 80 / 80 | — | — | 12 |
 | rust/iter | 19 / 19 | — | — | 3 |
 | rust/misc | 13 / 13 | — | — | 3 |
-| rust/regression | 53 / 55 | 2 | — | 31 |
+| rust/regression | 54 / 55 | 1 | — | 31 |
 | rust/no-unicode | 12 / 12 | — | — | 11 |
 | rust/crlf | 14 / 14 | — | — | 1 |
 | rust/empty | 19 / 19 | — | — | — |
