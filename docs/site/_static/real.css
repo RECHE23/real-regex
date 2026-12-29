@@ -29,6 +29,10 @@
  * without resorting to !important anywhere in this section.
  */
 
+/* The faces of the SciForge libraries' sites (SIL Open Font License, beside them). */
+@font-face { font-family: "Spline Sans"; src: url("fonts/spline-sans.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: "Spline Sans Mono"; src: url("fonts/spline-sans-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
 :root {
   /* neutrals -- Cyanotype, light (the paper) */
   --paper: #F3F5F7;
@@ -52,8 +56,8 @@
   --shadow: 0 1px 2px rgba(15, 23, 32, .04), 0 8px 24px -12px rgba(15, 23, 32, .14);
   --shadow-lift: 0 2px 4px rgba(15, 23, 32, .05), 0 18px 44px -18px rgba(15, 23, 32, .22);
 
-  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --font-sans: "Spline Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
   --radius: 9px;
   --radius-s: 6px;
@@ -742,3 +746,5 @@ dl.field-list .classifier {
 @media (prefers-reduced-motion: reduce) {
   .real-landing * { animation: none !important; transition: none !important; }
 }
+
+.site-footer-family { display: block; margin-top: .35rem; color: var(--ink-3); }

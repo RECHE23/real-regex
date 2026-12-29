@@ -16,6 +16,9 @@ version chip renders a Jinja variable derived from pyproject.toml.
 <title>real::regex — linear-time, ReDoS-safe regex for C++</title>
 
 <style>
+  /* the faces of the SciForge libraries' sites */
+  @font-face { font-family: "Spline Sans"; src: url("_static/fonts/spline-sans.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "Spline Sans Mono"; src: url("_static/fonts/spline-sans-mono.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
   /* ============================ tokens ============================ */
   :root {
     /* neutrals — Cyanotype, light (the paper) */
@@ -40,8 +43,8 @@ version chip renders a Jinja variable derived from pyproject.toml.
     --shadow: 0 1px 2px rgba(15,23,32,.04), 0 8px 24px -12px rgba(15,23,32,.14);
     --shadow-lift: 0 2px 4px rgba(15,23,32,.05), 0 18px 44px -18px rgba(15,23,32,.22);
 
-    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    --font-mono: ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    --font-sans: "Spline Sans", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: "Spline Sans Mono", ui-monospace, "SF Mono", "Cascadia Code", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
 
     --step--1: 0.82rem;
     --step-0:  1.02rem;
@@ -271,10 +274,11 @@ version chip renders a Jinja variable derived from pyproject.toml.
 
   /* ============================ footer ============================ */
   .foot { border-top: 1px solid var(--line); background: var(--surface); }
-  .foot__grid { display:grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 2rem; padding: 3rem 0 2rem; }
+  .foot__grid { display:grid; grid-template-columns: 1.5fr 1fr 1fr 1fr 1.5fr; gap: 2rem; padding: 3rem 0 2rem; }
   .foot h4 { font-family: var(--font-mono); font-size: .76rem; color: var(--ink-3); letter-spacing:.04em; margin:0 0 .9rem; font-weight:600;}
   .foot ul { list-style:none; margin:0; padding:0; display:grid; gap:.5rem;}
   .foot a { color: var(--ink-2); font-size:.92rem;}
+  .foot li { color: var(--ink-3); font-size:.92rem;}
   .foot a:hover { color: var(--ink); }
   .foot__lead .brand { font-size: 1.1rem; }
   .foot__lead p { color: var(--ink-3); font-size:.9rem; margin-top:.7rem; max-width: 32ch;}
@@ -550,6 +554,15 @@ version chip renders a Jinja variable derived from pyproject.toml.
             <li><a href="https://github.com/RECHE23/real-regex/blob/main/CHANGELOG.md">Changelog</a></li>
             <li><a href="coverage/index.html">Coverage report</a></li>
             <li><a href="https://github.com/RECHE23/real-regex/blob/main/LICENSE">License · MIT</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>SCIFORGE LIBRARIES</h4>
+          <ul>
+            <li><a href="index.html">REAL</a>, regular expressions</li>
+            <li><a href="https://reche23.github.io/NumericAL/">NumericAL</a>, numerical computing</li>
+            <li><a href="https://reche23.github.io/LogicAL/">LogicAL</a>, logic and constraints</li>
+            <li><a href="https://reche23.github.io/scilex/">SciLex</a>, lexers</li>
           </ul>
         </div>
       </div>
