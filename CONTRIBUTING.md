@@ -35,6 +35,9 @@ Run it before every push. Individual steps (`make test`, `make lint`, `make cove
   `std::unordered_map` / `set`: their out-of-line `__hash_memory` symbol (LLVM 19+) fails to resolve against
   an older runtime libc++, a toolchain drift invisible on the machine that built it. Use an in-house FNV over
   bucket-vectors, or a sorted vector, instead. Enforced by the `symbol-hygiene` check where applicable.
+- **Coverage: 95 % of the lines, by exception.** The other SciForge libraries hold 100 % of the lines, regions, branches
+  and functions; REAL's floor (`make coverage-check`) is 95 % of the lines. The differential fuzzers and the seam matrix
+  below check what a line count does not: that every route gives the same answer.
 - **32-bit safety.** The x64 MSVC CI cannot see a `size_t` narrowing (its `size_t` is 64-bit); the
   `win32-narrowing` CI job compiles the engine headers `-m32` so it does. Accumulate hashes in a fixed 64-bit
   width and truncate at the boundary.
