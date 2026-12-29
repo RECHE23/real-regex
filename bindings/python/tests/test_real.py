@@ -1244,7 +1244,7 @@ class TestIntentionalDivergences(unittest.TestCase):
 
     def test_word_boundary_on_empty_is_modern(self):
         # \B matches the empty string/region (no boundary to negate); \b does not. REAL's
-        # by-definition behaviour == re >= 3.11 (re < 3.11 had the opposite quirk for \B).
+        # by-definition behaviour == re >= 3.14 (re < 3.14 had the opposite quirk for \B).
         self.assertEqual(real.search(r"\B", "").span(), (0, 0))
         self.assertEqual(real.compile(r"\B").search("abc", 0, 0).span(), (0, 0))
         self.assertEqual(real.compile(r"2*C*\B").search("c20", 0, 0).span(), (0, 0))
