@@ -91,8 +91,8 @@ Go module's next version against its API's change since the last tag
 
 A change goes out when it is ready: a correctness fix, an addition or a speed-up is released as soon as the release
 checks pass (`make check-release`), carrying `main` as it is. Only a change that can break existing code waits: it is
-announced under **Breaking** in the CHANGELOG's `## Unreleased` section and released with the first release of a month
-(`YEAR.MONTH.0`), so that the releases within a month only add, speed up and fix.
+developed on `next` and released with the first release of a year, as above, so that the releases within a year only add,
+speed up and fix.
 
 ## Correctness record
 
@@ -105,4 +105,5 @@ the differential oracles (PCRE2, RE2, Python's `re`, Go's
 
 | Last finding | What | Fixed in |
 | --- | --- | --- |
+| 2026-12-28 | a group under a count of zero read as matched, or read past the match's storage; a set member anchored at the start matched further on, in large sets; found by an external audit | 2026.12.0 |
 | 2026-10-15 | a read one byte past the subject, a lost match in bytes mode, a signed overflow in `\U`, found by the long fuzzing campaign | 2026.10.16 |
