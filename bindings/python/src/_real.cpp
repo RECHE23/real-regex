@@ -3337,7 +3337,8 @@ PyMODINIT_FUNC PyInit__real() {  // PyMODINIT_FUNC already says extern "C"
         match_iterator_type == nullptr || regex_set_type == nullptr ||
         PyModule_AddObject(module, "error", Py_NewRef(error_type)) < 0 ||
         PyModule_AddObject(module, "Pattern", Py_NewRef(pattern_type)) < 0 ||
-        PyModule_AddObject(module, "Match", Py_NewRef(match_type)) < 0) {
+        PyModule_AddObject(module, "Match", Py_NewRef(match_type)) < 0 ||
+        PyModule_AddStringConstant(module, "version", REAL_VERSION_STRING) < 0) {  // the headers it was built from
         Py_DECREF(module);
         return nullptr;
     }

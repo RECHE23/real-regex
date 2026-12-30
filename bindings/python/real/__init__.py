@@ -11,6 +11,7 @@ import re as _re
 import unicodedata
 
 from real._real import Match, Pattern, compile as _compile_core, _compile_set as _compile_set_core, error
+from real._real import version as _extension_version
 
 __all__ = [
     "compile", "match", "fullmatch", "search", "findall", "count_matches",
@@ -21,6 +22,10 @@ __all__ = [
 ]
 
 __version__ = "2026.12.0"
+
+if _extension_version != __version__:  # pragma: no cover - a stale in-place build
+    raise ImportError(f"real: the extension was built as {_extension_version}, the package is {__version__}: "
+                      "rebuild it (make python-build)")
 
 NOFLAG = 0
 I = IGNORECASE = 2

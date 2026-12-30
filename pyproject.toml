@@ -25,6 +25,7 @@ classifiers = [
     "Topic :: Text Processing",
     "Topic :: Software Development :: Libraries",
     "Operating System :: OS Independent",
+    "Typing :: Typed",
 ]
 
 [project.urls]
@@ -32,6 +33,7 @@ Homepage = "https://github.com/RECHE23/real-regex"
 Repository = "https://github.com/RECHE23/real-regex"
 Documentation = "https://reche23.github.io/real-regex/"
 Issues = "https://github.com/RECHE23/real-regex/issues"
+"Release notes" = "https://github.com/RECHE23/real-regex/releases"
 
 # The `real` package lives under bindings/python/; the C++ binding source under
 # bindings/python/src; the headers it compiles against under include/ (root).
