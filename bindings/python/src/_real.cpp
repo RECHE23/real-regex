@@ -27,7 +27,6 @@
 #include <real/regex_set.hpp>
 #include <sciforge/binding/error.hpp>
 #include <sciforge/binding/gil.hpp>
-#include <sciforge/binding/module.hpp>
 
 #include <algorithm>
 #include <array>
@@ -3307,8 +3306,14 @@ PyMODINIT_FUNC PyInit__real() {  // PyMODINIT_FUNC already says extern "C"
         return nullptr;
     }
     // Safe without the GIL: what the module's objects fill after construction is filled under REAL_LOCKED_BEGIN or
-    // a cursor_lock, and the engine's own caches are synchronized.
-    SCIFORGE_BINDING_NO_GIL(module)
+    // a cursor_lock, and the engine's own caches are synchronized. Called here, not through SciForge's
+    // SCIFORGE_BINDING_NO_GIL, which the sdist's floor (sciforge-build 2026.10.3) lacks.
+#ifdef Py_GIL_DISABLED
+    if (PyUnstable_Module_SetGIL(module, Py_MOD_GIL_NOT_USED) < 0) {
+        Py_DECREF(module);
+        return nullptr;
+    }
+#endif
     // Subclass re.error so `except re.error:` catches REAL's errors too (re-compatibility).
     // PyErr_NewException does not steal the base reference. If re is unavailable, fall back
     // to a standalone exception (base = Exception).
