@@ -11,8 +11,11 @@ returns), ``fixed_string`` (the compile-time pattern literal behind
 call, as SECURITY.md advises a service compiling patterns it did not write),
 ``regex_error`` with its machine-readable ``error_kind`` (the exception
 every rejection raises -- never a silent divergence), and ``error``, the base
-it shares with ``dfa_error``: ``catch (const real::error&)`` takes either. Data
-types: no runtime cost of their own.
+it shares with ``dfa_error``, ``argument_error`` and ``size_error``:
+``catch (const real::error&)`` takes every exception REAL throws of its own.
+``argument_error`` and ``size_error`` are ``tagged`` standard exceptions, so a
+handler of ``std::invalid_argument`` or ``std::length_error`` still takes them.
+Data types: no runtime cost of their own.
 
 The everyday flags are ``icase``, ``multiline``, ``dotall``, ``ascii`` and
 ``verbose`` -- the same letters as ``(?imsxa)`` in the pattern. ``bytes``,
@@ -44,6 +47,16 @@ Interface
 .. doxygenclass:: real::regex_error
    :project: real
    :members:
+
+.. doxygenclass:: real::tagged
+   :project: real
+   :members:
+
+.. doxygentypedef:: real::argument_error
+   :project: real
+
+.. doxygentypedef:: real::size_error
+   :project: real
 
 .. doxygenenum:: real::error_kind
    :project: real
