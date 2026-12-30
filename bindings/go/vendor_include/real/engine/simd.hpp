@@ -840,7 +840,7 @@ namespace real::detail {
    */
   __attribute__((target("xsave"))) inline std::uint64_t read_xcr0()
   {
-    return _xgetbv(0U);
+    return static_cast<std::uint64_t>(_xgetbv(0U)); // a long long, of which XCR0 uses the low bits
   }
 
   /*!
