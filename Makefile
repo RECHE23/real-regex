@@ -68,7 +68,7 @@ include $(ROOT)/mk/common.mk
 include mk/help.mk
 
 .PHONY: check-conformance release-bump go-release-tag release-tag-body gate-skips-reset gate-skips-report docs-site-gate-or-skip misra-x86-root stubtest-or-skip go-or-skip lint-gate \
-        test-gcc-or-skip lint-changed-root push-tools push-docs push-engine
+        test-gcc-or-skip lint-changed-root push-tools push-docs push-engine test-gcc actionlint python headers-alone headers-alone-force
 .PHONY: all build test sanitize coverage coverage-build coverage-html coverage-check \
 	full-local-gate-impl gcc-check route-probe alloc-probe alloc-cold-probe ac-regime sabotage-sweep sabotage-help check-blind-guard blind-guards \
         lint misra check-state-zeroing check-percall-copies check-fixed-cost route-surface-parity bench-compilers fuzz fuzz-compat fuzz-compat-known fuzz-re2 fuzz-pcre2 fuzz-routes check-capi-abi check-abi-bump check-features-probe exhaustive-compat exhaustive-compat-flags fowler-compat check-pins tsan tsan-core doc doc-no-coverage doc-check doc-site-xml doc-xml docs-site docs-site-gate format format-check full-local-gate check-commit check-push check-release check-touched-bindings gate-bump gate-doc gate-test clean \
@@ -843,6 +843,28 @@ lint-gate:
 	@set -euo pipefail; mkdir -p $(BUILD); $(MAKE) --no-print-directory lint 2>&1 | tee $(BUILD)/lint.log; \
 	  if grep -qE 'warning:|error:' $(BUILD)/lint.log; then echo "lint-gate: FAIL (see $(BUILD)/lint.log)"; exit 1; fi
 
+# Each public header compiles alone, under Clang and GCC, with the tests' warnings: a consumer may include only one.
+# cpclass_gcc*.hpp are fragments of engine/pike.hpp, which refuse to be included on their own.
+ALONE_HEADERS := $(sort $(filter-out real/engine/cpclass_gcc%,$(patsubst include/%,%,$(shell find include/real -name '*.hpp'))))
+ALONE_FLAGS   := $(CXXSTD) -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Werror -fsyntax-only $(INCLUDES)
+
+headers-alone: ## [gates] Each public header compiles alone under $(CXX) and $(GXX)
+	@$(MAKE) --no-print-directory -j$(JOBS) $(ALONE_HEADERS:%=alone/%)
+	@echo "headers-alone: each of the $(words $(ALONE_HEADERS)) headers compiles alone"
+
+alone/%: headers-alone-force
+	@for c in $(CXX) $(GXX); do command -v $$c >/dev/null 2>&1 || continue; \
+	   printf '#include <%s>\n' '$*' | $$c $(ALONE_FLAGS) -x c++ - \
+	     || { echo "headers-alone: $* does not compile alone ($$c)"; exit 1; }; \
+	 done
+
+headers-alone-force:
+
+# The family's names for steps named otherwise here (SciForge's CONVENTIONS.md): each does what the other does.
+test-gcc: test-gcc-or-skip ## [gates] The suite under GCC, as test-gcc-or-skip
+actionlint: check-workflows ## [gates] Lint the workflows, as check-workflows
+python: python-build ## [daily] Build the Python extension in place, as python-build
+
 test-gcc-or-skip:
 	@if command -v $(GXX) >/dev/null 2>&1; then $(MAKE) --no-print-directory test CXX=$(GXX) BUILD=$(BUILD)/gcc; else echo "test on the GCC leg -- $(GXX) absent" | tee -a $(GATE_SKIPS); fi
 
@@ -1132,8 +1154,8 @@ clean: ## [daily] Remove build artifacts
 SCIFORGE_MAKE   ?= ../sciforge/make
 QUALITY_FIRST   := gate-skips-reset
 QUALITY_LAST    := gate-skips-report
-QUALITY_COMMIT  := format-check check-layers test check-touched-bindings
-QUALITY_PUSH    := check-workflows version-check check-public-tu check-no-simd check-sse2-floor check-state-zeroing \
+QUALITY_COMMIT  := format-check version-check headers-alone check-layers test check-touched-bindings
+QUALITY_PUSH    := check-workflows check-public-tu check-no-simd check-sse2-floor check-state-zeroing \
                    check-percall-copies python-syntax check-abi3-floor check-pins check-capi-abi check-abi-bump \
                    doc-no-coverage check-doc-style check-site-anchors check-doc-mirror check-tolerated-count \
                    check-stdlib-attribution check-doxygen-pin check-apt-bound check-go-version-labels doc-site-xml \
