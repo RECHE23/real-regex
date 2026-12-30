@@ -10,6 +10,24 @@ fixes; older releases do not.
 | latest release | ✅ |
 | older releases | ❌ |
 
+## Threat model
+
+What REAL defends against, as the code stands. A report that shows one of these failing is a vulnerability.
+
+- **Malformed input.** A pattern may come from anyone. The parser refuses what it cannot read or run linearly with a
+  `real::regex_error` (or the binding's own error) and its offset, never by reading out of bounds or crashing; the
+  subject is any byte string. Both are fuzzed on every push and every week, under ASan and UBSan, the C interface
+  included (`make c-fuzz`).
+- **Cost.** Matching is linear in the subject for every pattern REAL accepts, and a pattern's size is bounded by
+  limits a caller may lower (below). The constant is not bounded: a service that accepts patterns budgets for it.
+- **Wrong answers.** A match, a span or a capture that differs from the documented semantics is a defect, found by
+  the differential oracles (Python's `re`, PCRE2, RE2, Go's `regexp`) on every push and every week. Each one found in
+  a release is in the correctness record of [RELEASING.md](RELEASING.md).
+- **Threads.** The library starts no thread. A compiled `regex` or `regex_set` is immutable to its users and may be
+  searched from several threads at once; the caches a search fills are synchronized, and CI runs those searches under
+  ThreadSanitizer (`make tsan`, `make tsan-core`). An iterator, a match result and a `dfa_munch_memo` belong to one
+  thread. The Python binding releases the GIL while it searches; the free-threaded build is tested before it ships.
+
 ## Reporting a vulnerability
 
 Please report security issues privately through GitHub's

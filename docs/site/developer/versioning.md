@@ -96,14 +96,8 @@ speed up and fix.
 
 ## Correctness record
 
-The day of the last correctness finding — a wrong match, a read or write past
-an operand, a crash or a hang — in a released version, and the release that
-fixed it. REAL is called mature once six weeks have passed without one, six
-weekly long fuzzing campaigns green (`.github/workflows/fuzz-long.yml`) beside
-the differential oracles (PCRE2, RE2, Python's `re`, Go's
-`regexp`).
+The record is kept in `RELEASING.md`, at the root of the repository:
 
-| Last finding | What | Fixed in |
-| --- | --- | --- |
-| 2026-12-28 | a group under a count of zero read as matched, or read past the match's storage; a set member anchored at the start matched further on, in large sets; found by an external audit | 2026.12.0 |
-| 2026-10-15 | a read one byte past the subject, a lost match in bytes mode, a signed overflow in `\U`, found by the long fuzzing campaign | 2026.10.16 |
+```{include} ../../../RELEASING.md
+:start-after: <!-- correctness-record -->
+```
