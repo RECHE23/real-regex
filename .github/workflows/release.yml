@@ -8,6 +8,10 @@ on:
     tags: ["v*"]
   workflow_dispatch: {}
 
+# A job that needs more asks for it itself.
+permissions:
+  contents: read
+
 # Each job caps itself with timeout-minutes: without one the ceiling is GitHub's
 # 360-minute default, and a step that never returns holds a runner for six hours
 # instead of going red. Ceilings are ~4x the observed maximum.
@@ -17,7 +21,7 @@ jobs:
   # artifacts. Inputs carry REAL's exact cibuildwheel config. Publishing stays below,
   # in this repo, so the OIDC identity matches the PyPI trusted-publisher.
   build:
-    uses: RECHE23/sciforge/.github/workflows/build-wheels.yml@v2026.10.7
+    uses: RECHE23/sciforge/.github/workflows/build-wheels.yml@v2026.12.1
     with:
       wheel-os: '["ubuntu-latest","ubuntu-24.04-arm","macos-latest","windows-latest"]'
       cibw-archs-macos: "x86_64 arm64"

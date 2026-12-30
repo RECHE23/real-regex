@@ -135,7 +135,7 @@ set(SCIFORGE_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../sciforge/include"
     CACHE PATH "Path to SciForge's include directory (maintainer's default; override for your layout)")
 set(SCIFORGE_REPO "${CMAKE_CURRENT_SOURCE_DIR}/../sciforge"
     CACHE STRING "SciForge git repository (path or URL) when fetching")
-set(SCIFORGE_TAG "v2026.10.7" CACHE STRING "SciForge git tag when fetching")
+set(SCIFORGE_TAG "v2026.12.1" CACHE STRING "SciForge git tag when fetching")
 
 if(REAL_FETCH_SCIFORGE)
     include(FetchContent)
@@ -194,7 +194,7 @@ else()
     # -Wconversion -Wfloat-conversion its C4244/C4267 (a conversion that may lose data), which a POSIX-only
     # local gate would otherwise first see in CI.
     target_compile_options(real_tests_bin PRIVATE
-        -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wfloat-conversion -Werror)
+        -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wfloat-conversion -Werror)
     if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
         # Test-only, GCC-only: -Warray-bounds reports a false positive on the
         # small_vec union when its heap state is not visible to the optimizer;
@@ -250,7 +250,7 @@ target_compile_definitions(real_limits_bin PRIVATE
 set_target_properties(real_limits_bin PROPERTIES CXX_STANDARD 20 CXX_STANDARD_REQUIRED ON)
 if(NOT MSVC)
     target_compile_options(real_limits_bin PRIVATE
-        -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wfloat-conversion -Werror)
+        -Wall -Wextra -Wpedantic -Wshadow -Wconversion -Wsign-conversion -Wfloat-conversion -Werror)
 endif()
 add_test(NAME lowered_limits COMMAND $<TARGET_FILE:real_limits_bin>)
 if(NOT MSVC)
