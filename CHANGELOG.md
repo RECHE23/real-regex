@@ -4,6 +4,11 @@ Per-train benchmark-impact log: the journal of what each release train measurabl
 
 ## Unreleased
 
+**THE TABLES ARE NOT RE-RUN, AND THE STAMP STAYS AT `2026.10.16` + tree `461648d8`.**
+- **§A / §E / §Unicode / §B**: no benchmarked row changes route. The engine changes only the type it throws on a misused
+  memo and a full `static_vec`, both cold; the Python binding takes a lock only on a free-threaded CPython.
+  `bench-layout-min` against `9b64b962` judges every row indistinguishable from layout noise on arm64.
+
 ## 2026.12.0 — 2026-12-28
 
 **THE TABLES ARE NOT RE-RUN, AND THE STAMP STAYS AT `2026.10.16` + tree `461648d8`.**
