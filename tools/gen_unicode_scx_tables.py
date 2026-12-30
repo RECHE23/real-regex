@@ -158,7 +158,7 @@ def _cross_check_regex(scx_ranges, names, version):
 
 def _emit(scx_ranges, names, version, path):
     out = common.file_header(
-        filename="unicode_scx.hpp",
+        filename="real/unicode/unicode_scx.hpp",
         brief="Unicode Script_Extensions ranges for `\\p{scx=...}` (UCD contract; NOT a partition).",
         generator="gen_unicode_scx_tables.py",
         doc_lines=[
@@ -171,7 +171,7 @@ def _emit(scx_ranges, names, version, path):
             "(unicode_script.hpp) -- no new enum, no new name resolver: `\\p{sc=X}` and `\\p{scx=X}` share",
             "`resolve_script` (long name AND short UAX24 code), only the range table differs.",
         ],
-        guard="REAL_UNICODE_SCX_HPP",
+        guard="REAL_UNICODE_UNICODE_SCX_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -207,7 +207,7 @@ def _emit(scx_ranges, names, version, path):
     out += ["  {"]
     out += ["    return cp_in_ranges(scx_ranges[static_cast<std::size_t>(sc)], cp);"]
     out += ["  }", ""]
-    out += common.file_footer("REAL_UNICODE_SCX_HPP")
+    out += common.file_footer("REAL_UNICODE_UNICODE_SCX_HPP")
     total_ranges = sum(len(scx_ranges[n]) for n in names)
     common.write_lines(path, out, f"wrote {path}: {len(names)} scripts, {total_ranges} ranges, UCD {version}")
 

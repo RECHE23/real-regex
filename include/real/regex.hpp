@@ -1,5 +1,5 @@
 /*!
- * \file regex.hpp
+ * \file real/regex.hpp
  * \brief Alias of \c real.hpp, so `#include <real/regex.hpp>` works.
  *
  * `regex_set` and `dfa` stay opt-in: not pulled in here.

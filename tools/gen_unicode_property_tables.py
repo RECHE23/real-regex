@@ -89,7 +89,7 @@ def _emit(tables, path):
     ver = unicodedata.unidata_version
     props = _CATEGORIES + _GROUPS
     out = common.file_header(
-        filename="unicode_property.hpp",
+        filename="real/unicode/unicode_property.hpp",
         brief="Unicode General_Category ranges for `\\p{...}` (UCD contract; distinct from the re-contract shorthands).",
         generator="gen_unicode_property_tables.py",
         doc_lines=[
@@ -98,7 +98,7 @@ def _emit(tables, path):
             f"`regex` crate). SEPARATE from unicode_props.hpp, whose contract is CPython `re`. Unicode data",
             f"version: {ver} (asserted). Wired at ast.hpp::resolve_property (`\\p{{gc=...}}` / a bare name).",
         ],
-        guard="REAL_UNICODE_PROPERTY_HPP",
+        guard="REAL_UNICODE_UNICODE_PROPERTY_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -165,7 +165,7 @@ def _emit(tables, path):
     out += ["    }"]
     out += ["    return gc_property::count;"]
     out += ["  }", ""]
-    out += common.file_footer("REAL_UNICODE_PROPERTY_HPP")
+    out += common.file_footer("REAL_UNICODE_UNICODE_PROPERTY_HPP")
     total_ranges = sum(len(tables[n]) for n in props)
     common.write_lines(path, out, f"wrote {path}: {len(props)} properties, {total_ranges} ranges, Unicode {ver}")
 

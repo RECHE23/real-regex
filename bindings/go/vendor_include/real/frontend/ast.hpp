@@ -1,5 +1,5 @@
 /*!
- * \file ast.hpp
+ * \file real/frontend/ast.hpp
  * \brief Pattern text → AST, via a constexpr recursive-descent parser.
  *
  * Nodes live in an index-based pool (no pointers, so constexpr-friendly). Syntax the pipeline does
@@ -11,8 +11,8 @@
  * mode: the unit is a byte, and a non-ASCII class member is the bytes it is written with, as in `re`
  * on a bytes pattern and `std::regex<char>`.
  */
-#ifndef REAL_AST_HPP
-#define REAL_AST_HPP
+#ifndef REAL_FRONTEND_AST_HPP
+#define REAL_FRONTEND_AST_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -2708,4 +2708,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_AST_HPP
+#endif // REAL_FRONTEND_AST_HPP

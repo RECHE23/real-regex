@@ -1,12 +1,12 @@
 /*!
- * \file utf8_ranges.hpp
+ * \file real/automata/utf8_ranges.hpp
  * \brief Code-point range → canonical UTF-8 byte-range sequences (RE2 / rust regex-syntax `Utf8Sequences`).
  *
  * Shared by the compiler (`.` and negated classes) and the lazy DFA (a `klass_cp` as a byte
  * sub-automaton); it includes no engine header, so neither caller has to include the other.
  */
-#ifndef REAL_UTF8_RANGES_HPP
-#define REAL_UTF8_RANGES_HPP
+#ifndef REAL_AUTOMATA_UTF8_RANGES_HPP
+#define REAL_AUTOMATA_UTF8_RANGES_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -144,4 +144,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_UTF8_RANGES_HPP
+#endif // REAL_AUTOMATA_UTF8_RANGES_HPP

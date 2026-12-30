@@ -1,5 +1,5 @@
 /*!
- * \file aho_corasick.hpp
+ * \file real/engine/aho_corasick.hpp
  * \brief Aho-Corasick multi-literal engine for large pure-literal alternations.
  *
  * Built lazily per program from the byte/klass ops of a
@@ -19,8 +19,8 @@
  * alternation does; held to it by a differential (tests/engine/test_fastpath_seam_matrix.cpp,
  * seam_run_aho_corasick). Storage is std::vector throughout, no raw new/delete.
  */
-#ifndef REAL_AHO_CORASICK_HPP
-#define REAL_AHO_CORASICK_HPP
+#ifndef REAL_ENGINE_AHO_CORASICK_HPP
+#define REAL_ENGINE_AHO_CORASICK_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -661,4 +661,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_AHO_CORASICK_HPP
+#endif // REAL_ENGINE_AHO_CORASICK_HPP

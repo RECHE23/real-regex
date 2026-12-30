@@ -91,14 +91,14 @@ def emit_array(name, ranges):
 def emit(tables, path):
     ver = unicodedata.unidata_version
     out = common.file_header(
-        filename="unicode_props.hpp",
+        filename="real/unicode/unicode_props.hpp",
         brief="Unicode `\\w` / `\\d` / `\\s` property ranges and their lookups.",
         generator="gen_unicode_props.py",
         doc_lines=[
             "Built from, and exhaustively validated against, CPython's own `re`, so REAL's Unicode",
             f"shorthand semantics equal re by construction. Unicode data version: {ver} (asserted).",
         ],
-        guard="REAL_UNICODE_PROPS_HPP",
+        guard="REAL_UNICODE_UNICODE_PROPS_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -157,7 +157,7 @@ def emit(tables, path):
         "  constexpr bool is_space_cp(char32_t cp) { return cp_in_ranges(space_ranges, cp); }",
         "",
     ]
-    out += common.file_footer("REAL_UNICODE_PROPS_HPP")
+    out += common.file_footer("REAL_UNICODE_UNICODE_PROPS_HPP")
     common.write_lines(
         path, out,
         f"wrote {path}: word {len(tables['word'])} / digit {len(tables['digit'])} / "

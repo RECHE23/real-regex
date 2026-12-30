@@ -1,5 +1,5 @@
 /*!
- * \file frontend/inner_literal.hpp
+ * \file real/frontend/inner_literal.hpp
  * \brief Extracts a *required inner literal* from a pattern's AST — the substring that every match must
  *        contain (`(\w+)@(\w+)` -> `@`, `key=(\w+)` -> `key=`, `\d{4}-\d{2}` -> `-`). It is the memmem
  *        candidate an inner-literal prefilter scans for: find the literal, then confirm the surrounding

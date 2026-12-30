@@ -1,5 +1,5 @@
 /*!
- * \file frontend/inner_literal_reverse.hpp
+ * \file real/frontend/inner_literal_reverse.hpp
  * \brief Recovers an inner-literal candidate's match start by reverse-matching the pattern's prefix
  *        (everything before the literal) with `build_byte_program()` + `reverse_dfa`.
  *

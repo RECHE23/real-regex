@@ -1,5 +1,5 @@
 /*!
- * \file regex_set.hpp
+ * \file real/regex_set.hpp
  * \brief `real::regex_set` — multi-pattern which-matched set.
  *
  * Which-matched semantics (RE2::Set / rust `RegexSet`): which members match the

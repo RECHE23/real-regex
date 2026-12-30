@@ -1,12 +1,12 @@
 /*!
- * \file re2/arg.hpp
+ * \file real/compat/re2/arg.hpp
  * \brief `real::compat::re2` — `RE2::Arg`, the type-erased submatch-parser cell.
  *
  * As RE2's: a `void*` destination and a function-pointer parser, so the match functions take a variadic
  * list of output pointers (`&i`, `&s`, …) without a virtual call or an allocation.
  */
-#ifndef REAL_RE2_ARG_HPP
-#define REAL_RE2_ARG_HPP
+#ifndef REAL_COMPAT_RE2_ARG_HPP
+#define REAL_COMPAT_RE2_ARG_HPP
 
 // Internal — do not include directly; the entry point is <real/compat/re2/re2.hpp>.
 
@@ -231,4 +231,4 @@ namespace real::compat::re2 {
   };
 } // namespace real::compat::re2
 
-#endif // REAL_RE2_ARG_HPP
+#endif // REAL_COMPAT_RE2_ARG_HPP

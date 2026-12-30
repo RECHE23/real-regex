@@ -123,7 +123,7 @@ def file_header(*, filename, brief, generator, doc_lines, guard, includes, versi
     what each generator emitted before this module existed.
 
     Args:
-        filename: The header's basename (for the \\file line).
+        filename: The header's path under include/ (for the \\file line).
         brief: The \\brief one-liner.
         generator: The producing script's basename (for the DO-NOT-EDIT line).
         doc_lines: Body doc lines (already Unicode-version-interpolated), each emitted as ` * <line>`.

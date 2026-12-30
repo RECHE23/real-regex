@@ -1,5 +1,5 @@
 /*!
- * \file re2/re2.hpp
+ * \file real/compat/re2/re2.hpp
  * \brief `real::compat::re2` — an RE2-compatible drop-in, the `RE2` class surface.
  *
  * Names follow RE2's `re2.h` exactly (`FullMatch`, `set_longest_match`, `ANCHOR_START`, …). This wraps
@@ -28,8 +28,8 @@
  * **`\C` is accepted**, as in RE2: exactly one byte, possibly mid-codepoint. Safe here because this API is
  * byte-offset, as RE2's is; REAL's char-offset surfaces keep it behind `flags::bytes`.
  */
-#ifndef REAL_RE2_RE2_HPP
-#define REAL_RE2_RE2_HPP
+#ifndef REAL_COMPAT_RE2_RE2_HPP
+#define REAL_COMPAT_RE2_RE2_HPP
 
 // A public entry point; the re2/arg.hpp it includes is internal.
 
@@ -1123,4 +1123,4 @@ namespace real::compat::re2 {
   };
 } // namespace real::compat::re2
 
-#endif // REAL_RE2_RE2_HPP
+#endif // REAL_COMPAT_RE2_RE2_HPP

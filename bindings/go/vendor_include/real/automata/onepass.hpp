@@ -1,5 +1,5 @@
 /*!
- * \file onepass.hpp
+ * \file real/automata/onepass.hpp
  * \brief The one-pass builder: decides whether a pattern is *one-pass* and, if so, tabulates a deterministic
  *        capture-writing automaton over the byte-program.
  *
@@ -13,8 +13,8 @@
  * `onepass_window` routes). The build runs over the byte program (Unicode `\w \d \s` already expanded to byte
  * ranges), so the one-pass check is byte-level.
  */
-#ifndef REAL_ONEPASS_HPP
-#define REAL_ONEPASS_HPP
+#ifndef REAL_AUTOMATA_ONEPASS_HPP
+#define REAL_AUTOMATA_ONEPASS_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -1530,4 +1530,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_ONEPASS_HPP
+#endif // REAL_AUTOMATA_ONEPASS_HPP

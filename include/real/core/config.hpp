@@ -1,9 +1,9 @@
 /*!
- * \file config.hpp
+ * \file real/core/config.hpp
  * \brief Resource limits guarding against pattern-driven resource exhaustion.
  */
-#ifndef REAL_CONFIG_HPP
-#define REAL_CONFIG_HPP
+#ifndef REAL_CORE_CONFIG_HPP
+#define REAL_CORE_CONFIG_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -117,4 +117,4 @@ namespace real::detail {
                 "REAL_MAX_DFA_STATES may only lower the default, to 2 or more");
 } // namespace real::detail
 
-#endif // REAL_CONFIG_HPP
+#endif // REAL_CORE_CONFIG_HPP

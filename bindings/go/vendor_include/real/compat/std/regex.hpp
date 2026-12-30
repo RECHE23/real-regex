@@ -1,5 +1,5 @@
 /*!
- * \file std/regex.hpp
+ * \file real/compat/std/regex.hpp
  * \brief `real::compat` — a `std::regex`-compatible drop-in (`<regex>` surface), char path.
  *
  * The one public entry point; it includes `std/regex_core.hpp` (constants, error, routing screens,
@@ -20,8 +20,8 @@
  * Contract: behave as `std::regex` does, never a silent divergence; the documented ones are in
  * COMPATIBILITY.md and the "Drop-in for std::regex" guide.
  */
-#ifndef REAL_STD_REGEX_HPP
-#define REAL_STD_REGEX_HPP
+#ifndef REAL_COMPAT_STD_REGEX_HPP
+#define REAL_COMPAT_STD_REGEX_HPP
 
 // A public entry point; the three parts below are internal.
 
@@ -29,4 +29,4 @@
 #include "regex_match.hpp"
 #include "regex_iter.hpp"
 
-#endif // REAL_STD_REGEX_HPP
+#endif // REAL_COMPAT_STD_REGEX_HPP

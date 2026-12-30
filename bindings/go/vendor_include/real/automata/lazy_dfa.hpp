@@ -1,5 +1,5 @@
 /*!
- * \file lazy_dfa.hpp
+ * \file real/automata/lazy_dfa.hpp
  * \brief A lazy, priority-preserving forward DFA over the Pike program (the kFirstMatch forward pass + cache).
  *
  * Not \ref real::dfa (`<real/dfa.hpp>`), a maximal-munch recognizer over unordered NFA-state sets. Here a
@@ -7,8 +7,8 @@
  * reports the boundary the Pike VM would. pike.hpp routes an eligible search through the forward end, the
  * reverse start (`reverse_dfa`), then the VM on the located window. Dynamic only: the cache is mutable.
  */
-#ifndef REAL_LAZY_DFA_HPP
-#define REAL_LAZY_DFA_HPP
+#ifndef REAL_AUTOMATA_LAZY_DFA_HPP
+#define REAL_AUTOMATA_LAZY_DFA_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -3294,4 +3294,4 @@ namespace real::detail {
   };
 } // namespace real::detail
 
-#endif // REAL_LAZY_DFA_HPP
+#endif // REAL_AUTOMATA_LAZY_DFA_HPP

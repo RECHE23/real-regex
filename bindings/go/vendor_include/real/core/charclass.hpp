@@ -1,13 +1,13 @@
 /*!
- * \file charclass.hpp
+ * \file real/core/charclass.hpp
  * \brief 256-bit byte set with O(1) membership, fully constexpr.
  *
  * Negation and whole-codepoint semantics are resolved at compile time; match time only tests
  * bitmaps. Also holds the ASCII sets behind `\d`, `\w`, `\s`, the UTF-8 lead/continuation sets,
  * and the per-lead bounds that reject a malformed sequence without decoding it.
  */
-#ifndef REAL_CHARCLASS_HPP
-#define REAL_CHARCLASS_HPP
+#ifndef REAL_CORE_CHARCLASS_HPP
+#define REAL_CORE_CHARCLASS_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -288,4 +288,4 @@ namespace real::detail {
     make_utf8_second_byte_bounds_table()};
 } // namespace real::detail
 
-#endif // REAL_CHARCLASS_HPP
+#endif // REAL_CORE_CHARCLASS_HPP

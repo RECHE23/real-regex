@@ -1,5 +1,5 @@
 /*!
- * \file assert_eval.hpp
+ * \file real/engine/assert_eval.hpp
  * \brief Zero-width assertion evaluation (`^ $ \b \B \A \Z \< \>`) as free functions over a subject and a
  *        position, shared by the Pike VM and the one-pass extractor.
  *
@@ -7,8 +7,8 @@
  * so each test is a pure predicate on `(text, pos)` and the word-ness mode. One definition keeps both callers'
  * boundaries in agreement.
  */
-#ifndef REAL_ASSERT_EVAL_HPP
-#define REAL_ASSERT_EVAL_HPP
+#ifndef REAL_ENGINE_ASSERT_EVAL_HPP
+#define REAL_ENGINE_ASSERT_EVAL_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -142,4 +142,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_ASSERT_EVAL_HPP
+#endif // REAL_ENGINE_ASSERT_EVAL_HPP

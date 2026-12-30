@@ -1,5 +1,5 @@
 /*!
- * \file profile.hpp
+ * \file real/core/profile.hpp
  * \brief Optional route-attribution counters — the profiling substrate.
  *
  * **Codegen-invisible when OFF** (default): tick helpers are empty \c always_inline functions — no

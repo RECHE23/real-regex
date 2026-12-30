@@ -1,5 +1,5 @@
 /*!
- * \file re2/flavor.hpp
+ * \file real/compat/re2/flavor.hpp
  * \brief `real::compat::re2` — RE2's reading of the syntax REAL reads as Python's, rewritten into REAL's.
  *
  * RE2's `\w \d \s` are ASCII, its `\b \B` read ASCII word characters, and it reads the POSIX classes
@@ -7,8 +7,8 @@
  * member's own negation included: `(?i)[\W]` leaves out `k` and the Kelvin sign alike. The rewrite gives
  * REAL the same sets as written members, which REAL folds as RE2 does.
  */
-#ifndef REAL_RE2_FLAVOR_HPP
-#define REAL_RE2_FLAVOR_HPP
+#ifndef REAL_COMPAT_RE2_FLAVOR_HPP
+#define REAL_COMPAT_RE2_FLAVOR_HPP
 
 // Internal — do not include directly; the entry point is <real/compat/re2/re2.hpp>.
 
@@ -358,4 +358,4 @@ namespace real::compat::re2::detail {
   }
 } // namespace real::compat::re2::detail
 
-#endif // REAL_RE2_FLAVOR_HPP
+#endif // REAL_COMPAT_RE2_FLAVOR_HPP

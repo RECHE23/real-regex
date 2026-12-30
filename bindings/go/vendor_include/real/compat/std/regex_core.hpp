@@ -1,10 +1,10 @@
 /*!
- * \file std/regex_core.hpp
+ * \file real/compat/std/regex_core.hpp
  * \brief std::regex compatibility, part 1/3: the constants, the error type, the backend-routing screens and
  *        `basic_regex`.
  */
-#ifndef REAL_STD_REGEX_CORE_HPP
-#define REAL_STD_REGEX_CORE_HPP
+#ifndef REAL_COMPAT_STD_REGEX_CORE_HPP
+#define REAL_COMPAT_STD_REGEX_CORE_HPP
 
 // Internal — do not include directly; the entry point is <real/compat/std/regex.hpp>.
 
@@ -1704,4 +1704,4 @@ namespace real::compat {
   using wregex = basic_regex<wchar_t>; //!< The wide compat regex (always the std backend).
 } // namespace real::compat
 
-#endif // REAL_STD_REGEX_CORE_HPP
+#endif // REAL_COMPAT_STD_REGEX_CORE_HPP

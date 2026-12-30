@@ -1,5 +1,5 @@
 /*!
- * \file prefilter.hpp
+ * \file real/engine/prefilter.hpp
  * \brief Search acceleration: pattern analysis and candidate-finding.
  *
  * Extracts \ref real::detail::pattern_hints from a compiled program (literal prefix, start anchoring,
@@ -7,8 +7,8 @@
  * `memchr` / the platform substring search at run time, plain loops in constexpr. Hints change only
  * speed, never \e what matches; an equivalence test runs the engine with hints disabled.
  */
-#ifndef REAL_PREFILTER_HPP
-#define REAL_PREFILTER_HPP
+#ifndef REAL_ENGINE_PREFILTER_HPP
+#define REAL_ENGINE_PREFILTER_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -3016,4 +3016,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_PREFILTER_HPP
+#endif // REAL_ENGINE_PREFILTER_HPP

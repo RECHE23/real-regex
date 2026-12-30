@@ -1,9 +1,9 @@
 /*!
- * \file utf8.hpp
+ * \file real/unicode/utf8.hpp
  * \brief Strict UTF-8 decoding and code-point position arithmetic.
  */
-#ifndef REAL_UTF8_HPP
-#define REAL_UTF8_HPP
+#ifndef REAL_UNICODE_UTF8_HPP
+#define REAL_UNICODE_UTF8_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -135,4 +135,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_UTF8_HPP
+#endif // REAL_UNICODE_UTF8_HPP

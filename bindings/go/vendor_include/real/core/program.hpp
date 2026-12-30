@@ -1,12 +1,12 @@
 /*!
- * \file program.hpp
+ * \file real/core/program.hpp
  * \brief Compiled form of a pattern and the public flags / error types.
  *
  * The NFA instruction set, the heap-allocated program the compiler produces, the non-owning view the
  * engine runs over, the compilation \ref real::flags, and \ref real::regex_error.
  */
-#ifndef REAL_PROGRAM_HPP
-#define REAL_PROGRAM_HPP
+#ifndef REAL_CORE_PROGRAM_HPP
+#define REAL_CORE_PROGRAM_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -887,4 +887,4 @@ namespace real {
   } // namespace detail
 } // namespace real
 
-#endif // REAL_PROGRAM_HPP
+#endif // REAL_CORE_PROGRAM_HPP

@@ -1,10 +1,10 @@
 /*!
- * \file std/regex_match.hpp
+ * \file real/compat/std/regex_match.hpp
  * \brief std::regex compatibility, part 2/3: `sub_match`, `match_results`, the backend runner and the
  *        `regex_search` / `regex_match` / `regex_replace` free functions.
  */
-#ifndef REAL_STD_REGEX_MATCH_HPP
-#define REAL_STD_REGEX_MATCH_HPP
+#ifndef REAL_COMPAT_STD_REGEX_MATCH_HPP
+#define REAL_COMPAT_STD_REGEX_MATCH_HPP
 
 // Internal — do not include directly; the entry point is <real/compat/std/regex.hpp>.
 
@@ -1579,4 +1579,4 @@ namespace real::compat {
   }
 } // namespace real::compat
 
-#endif // REAL_STD_REGEX_MATCH_HPP
+#endif // REAL_COMPAT_STD_REGEX_MATCH_HPP

@@ -141,7 +141,7 @@ def _emit(entries, version, short_of, path):
     names = sorted({name for _, _, name in entries})
     enum = ["Unknown"] + names  # Unknown = 0, the script of every gap
     out = common.file_header(
-        filename="unicode_script.hpp",
+        filename="real/unicode/unicode_script.hpp",
         brief="Unicode Script ranges for `\\p{sc=...}` (UCD contract, parsed from tools/ucd/Scripts.txt).",
         generator="gen_unicode_script_tables.py",
         doc_lines=[
@@ -152,7 +152,7 @@ def _emit(entries, version, short_of, path):
             "generated, loose-keyed `resolve_script`, which resolves both the long name (`Latin`) and the",
             "short UAX24/ISO 15924 code (`Latn`) -- see tools/ucd/PropertyValueAliases.txt.",
         ],
-        guard="REAL_UNICODE_SCRIPT_HPP",
+        guard="REAL_UNICODE_UNICODE_SCRIPT_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -238,7 +238,7 @@ def _emit(entries, version, short_of, path):
     out += ["    }"]
     out += ["    return script::count;"]
     out += ["  }", ""]
-    out += common.file_footer("REAL_UNICODE_SCRIPT_HPP")
+    out += common.file_footer("REAL_UNICODE_UNICODE_SCRIPT_HPP")
     common.write_lines(path, out, f"wrote {path}: {len(enum)} scripts, {len(entries)} ranges, Scripts {version}")
 
 

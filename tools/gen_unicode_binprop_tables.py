@@ -172,7 +172,7 @@ def _check_no_collisions(names):
 def _emit(tables, version, path):
     names = sorted(tables)
     out = common.file_header(
-        filename="unicode_binprop.hpp",
+        filename="real/unicode/unicode_binprop.hpp",
         brief="Unicode binary-property ranges for `\\p{...}` (UCD contract; PCRE2-parity properties).",
         generator="gen_unicode_binprop_tables.py",
         doc_lines=[
@@ -183,7 +183,7 @@ def _emit(tables, version, path):
             "generation time to have zero loose-key collision with the General_Category / Script aliases",
             "(ast.hpp::resolve_property tries gc=/sc= first for a bare name).",
         ],
-        guard="REAL_UNICODE_BINPROP_HPP",
+        guard="REAL_UNICODE_UNICODE_BINPROP_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -247,7 +247,7 @@ def _emit(tables, version, path):
     out += ["    }"]
     out += ["    return binprop::count;"]
     out += ["  }", ""]
-    out += common.file_footer("REAL_UNICODE_BINPROP_HPP")
+    out += common.file_footer("REAL_UNICODE_UNICODE_BINPROP_HPP")
     total_ranges = sum(len(tables[n]) for n in names)
     common.write_lines(path, out, f"wrote {path}: {len(names)} binary properties, {total_ranges} ranges, UCD {version}")
 

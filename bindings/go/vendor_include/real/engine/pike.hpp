@@ -1,13 +1,13 @@
 /*!
- * \file pike.hpp
+ * \file real/engine/pike.hpp
  * \brief The Pike VM — a Thompson NFA simulation — and its fast paths.
  *
  * Linear in the input: a pc enters a list at most once per position (generation-marked dedup). Generic
  * over its containers: `std::vector`, or fixed-capacity `static_vec` (storage.hpp), whose runs never
  * allocate.
  */
-#ifndef REAL_PIKE_HPP
-#define REAL_PIKE_HPP
+#ifndef REAL_ENGINE_PIKE_HPP
+#define REAL_ENGINE_PIKE_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -8571,4 +8571,4 @@ namespace real::detail {
   };
 } // namespace real::detail
 
-#endif // REAL_PIKE_HPP
+#endif // REAL_ENGINE_PIKE_HPP

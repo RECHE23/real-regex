@@ -122,7 +122,7 @@ def emit(orbits, path):
     assert max_partners <= 3, f"orbit larger than 4 members ({max_partners + 1}); widen fold_entry"
     ver = unicodedata.unidata_version
     lines = common.file_header(
-        filename="unicode_fold.hpp",
+        filename="real/unicode/unicode_fold.hpp",
         brief="Unicode simple case-folding orbits for text-mode `flags::icase`.",
         generator="gen_unicode_fold.py",
         doc_lines=[
@@ -131,7 +131,7 @@ def emit(orbits, path):
             "own case-insensitive matching, so REAL's text-mode icase is identical to re.IGNORECASE",
             f"by construction. Unicode data version: {ver} (asserted at compile time).",
         ],
-        guard="REAL_UNICODE_FOLD_HPP",
+        guard="REAL_UNICODE_UNICODE_FOLD_HPP",
         includes=[
             "#include <cstddef>",
             "#include <cstdint>",
@@ -212,7 +212,7 @@ def emit(orbits, path):
         "  }",
         "",
     ]
-    lines += common.file_footer("REAL_UNICODE_FOLD_HPP")
+    lines += common.file_footer("REAL_UNICODE_UNICODE_FOLD_HPP")
     common.write_lines(path, lines,
                        f"wrote {path}: {len(entries)} entries, {len(orbits)} orbits, Unicode {ver}")
 

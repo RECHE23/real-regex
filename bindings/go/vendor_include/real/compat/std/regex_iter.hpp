@@ -1,9 +1,9 @@
 /*!
- * \file std/regex_iter.hpp
+ * \file real/compat/std/regex_iter.hpp
  * \brief std::regex compatibility, part 3/3: `regex_iterator` and `regex_token_iterator`.
  */
-#ifndef REAL_STD_REGEX_ITER_HPP
-#define REAL_STD_REGEX_ITER_HPP
+#ifndef REAL_COMPAT_STD_REGEX_ITER_HPP
+#define REAL_COMPAT_STD_REGEX_ITER_HPP
 
 // Internal — do not include directly; the entry point is <real/compat/std/regex.hpp>.
 
@@ -647,4 +647,4 @@ namespace real::compat {
   using wcregex_token_iterator = regex_token_iterator<const wchar_t*>;               //!< Over a wide C string (std).
 } // namespace real::compat
 
-#endif // REAL_STD_REGEX_ITER_HPP
+#endif // REAL_COMPAT_STD_REGEX_ITER_HPP

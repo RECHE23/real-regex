@@ -1,5 +1,5 @@
 /*!
- * \file simd.hpp
+ * \file real/engine/simd.hpp
  * \brief A uniform 16-lane mask interface over NEON and SSE2, so the loops that consume it (pike.hpp,
  *        prefilter.hpp) carry no `#if` ISA branch of their own.
  *
@@ -14,8 +14,8 @@
  * `COV_FLOOR_IGNORE` in the Makefile, the contract being guarded by sanitize, the fuzz corpus and each
  * ISA's own runs over the identical interface.
  */
-#ifndef REAL_SIMD_HPP
-#define REAL_SIMD_HPP
+#ifndef REAL_ENGINE_SIMD_HPP
+#define REAL_ENGINE_SIMD_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -1193,4 +1193,4 @@ namespace real::detail {
 #endif
 } // namespace real::detail
 
-#endif // REAL_SIMD_HPP
+#endif // REAL_ENGINE_SIMD_HPP

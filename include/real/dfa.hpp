@@ -1,5 +1,5 @@
 /*!
- * \file dfa.hpp
+ * \file real/dfa.hpp
  * \brief `real::dfa` — a maximal-munch DFA over a set of patterns (opt-in).
  *
  * A lexer matches many rules at every position; running each rule's Pike VM in turn re-scans the input once

@@ -1,5 +1,5 @@
 /*!
- * \file compiler.hpp
+ * \file real/frontend/compiler.hpp
  * \brief AST → NFA program, via Thompson construction.
  *
  * The program always has the shape `save 0, <body>, save 1, match`: slots 0/1 delimit group 0.
@@ -7,8 +7,8 @@
  * byte at a time in lock-step (linear time). Branch targets are emitted as placeholders and patched
  * only through `patch_primary` / `patch_secondary`.
  */
-#ifndef REAL_COMPILER_HPP
-#define REAL_COMPILER_HPP
+#ifndef REAL_FRONTEND_COMPILER_HPP
+#define REAL_FRONTEND_COMPILER_HPP
 
 // Internal — do not include directly.
 // Users: #include <real/real.hpp>, or a documented opt-in: <real/dfa.hpp>,
@@ -2021,4 +2021,4 @@ namespace real::detail {
   }
 } // namespace real::detail
 
-#endif // REAL_COMPILER_HPP
+#endif // REAL_FRONTEND_COMPILER_HPP
