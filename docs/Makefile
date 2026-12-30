@@ -101,6 +101,7 @@ docs-site: doc-no-coverage doc-site-xml ## Build the themed Sphinx/Breathe site 
 	@command -v $(SPHINXBUILD) >/dev/null 2>&1 || { \
 	  echo "docs-site: '$(SPHINXBUILD)' not found -- install docs/requirements.txt into a venv" \
 	       "and put it on PATH (or pass SPHINXBUILD=/path/to/sphinx-build)"; exit 1; }
+	@rm -rf $(BUILD)/site/doctrees  # a compound removed since the last run fails Breathe's env-get-outdated (below)
 	$(SPHINXBUILD) $(SPHINXOPTS) -d $(BUILD)/site/doctrees -b html $(ROOT)/docs/site $(BUILD)/site/html
 	@rm -rf $(BUILD)/site/html/.doctrees
 	@if [ -d $(COV_HTML) ]; then \
