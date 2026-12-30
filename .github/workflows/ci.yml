@@ -515,7 +515,8 @@ jobs:
     needs: preflight
     uses: RECHE23/sciforge/.github/workflows/python-cpp.yml@v2026.12.1
     with:
-      python-versions: '["3.11","3.14"]'
+      # 3.14t is free-threaded: the binding is built against it without the limited API, and shipped by no wheel yet.
+      python-versions: '["3.11","3.14","3.14t"]'
       sciforge-ref: v2026.12.1
       # `deps` clones {repo, path} sibling checkouts; a pip package goes in `pre-install`. Passing
       # "regex" here produced `git clone <url> ""` and killed every python leg.
@@ -537,7 +538,8 @@ jobs:
       # The binding moved under bindings/python/; override the reusable workflow's python/tests default.
       # REAL_ORACLE_REQUIRED travels with pre-install: drop one, the guard still names the other.
       # python-cpp.yml runs test-cmd under bash on every OS, including Windows.
-      test-cmd: 'REAL_ORACLE_REQUIRED=1 python -m unittest discover -s bindings/python/tests'
+      # The threads first, alone: `regex`, imported by the suite, enables the GIL again on 3.14t.
+      test-cmd: 'python -m unittest bindings/python/tests/test_free_threading.py && REAL_ORACLE_REQUIRED=1 python -m unittest discover -s bindings/python/tests'
       runner-mode: hosted
       enable-macos: true
       enable-windows: true

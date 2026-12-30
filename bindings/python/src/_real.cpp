@@ -16,17 +16,24 @@
 // Python.h, so the two must agree — `make check-abi3-floor` asserts it, against requires-python,
 // the cibuildwheel selector and the wheel tag as well. 3.11 is where the buffer protocol
 // (Py_buffer, PyObject_GetBuffer, PyBuffer_Release) entered the stable ABI.
+// A free-threaded CPython has no limited API: setup.py defines REAL_FREE_THREADED there, and the module is built
+// against that interpreter's own version.
+#ifndef REAL_FREE_THREADED
 #define Py_LIMITED_API 0x030B0000
+#endif
 #include <Python.h>
 
 #include <real/real.hpp>
 #include <real/regex_set.hpp>
 #include <sciforge/binding/error.hpp>
 #include <sciforge/binding/gil.hpp>
+#include <sciforge/binding/module.hpp>
 
 #include <algorithm>
 #include <array>
+#include <atomic>
 #include <memory>
+#include <mutex>
 #include <cstdint>
 #include <cstring>
 #include <limits>
@@ -42,6 +49,18 @@ namespace {
 // ---------------------------------------------------------------------------
 // Module state (single-phase init: simple globals)
 // ---------------------------------------------------------------------------
+
+// Where Python threads run at once (a free-threaded CPython), what an object fills on first use is filled under a
+// critical section on it: the GIL's guarantee, for that object alone, suspended where the thread would block. The
+// code inside reads the state again after each call that can suspend it, as it did after each call that could
+// release the GIL. Elsewhere the GIL serialises it, and these are plain blocks.
+#ifdef Py_GIL_DISABLED
+#define REAL_LOCKED_BEGIN(object) Py_BEGIN_CRITICAL_SECTION(reinterpret_cast<PyObject*>(object));
+#define REAL_LOCKED_END Py_END_CRITICAL_SECTION();
+#else
+#define REAL_LOCKED_BEGIN(object) {
+#define REAL_LOCKED_END }
+#endif
 
 PyObject* error_type = nullptr;    // real.error
 PyObject* pattern_type = nullptr;  // real.Pattern
@@ -126,7 +145,38 @@ struct PatternObject {
 struct char_cursor {
     Py_ssize_t byte_at;  //!< How far into the subject the walk has advanced.
     Py_ssize_t chars;    //!< Characters counted in [0, byte_at).
+#ifdef Py_GIL_DISABLED
+    std::atomic<Py_ssize_t> refs;  //!< Owners: the iterator plus every live Match from it, released on any thread.
+    std::mutex lock;               //!< Held to read or move the walk, never across a call into Python.
+#else
     Py_ssize_t refs;     //!< Owners: the iterator plus every live Match from it.
+#endif
+};
+
+// The cursor's lock where Python threads run at once; the GIL serialises them elsewhere. Held only around reads and
+// writes of the walk, which call nothing in Python, so a thread waiting for it never holds up a collection.
+class cursor_lock {
+public:
+#ifdef Py_GIL_DISABLED
+    explicit cursor_lock(char_cursor* cursor) : cursor_(cursor) {
+        if (cursor_ != nullptr) { cursor_->lock.lock(); }
+    }
+    ~cursor_lock() {
+        if (cursor_ != nullptr) { cursor_->lock.unlock(); }
+    }
+#else
+    explicit cursor_lock(char_cursor* /*cursor*/) noexcept {}
+    ~cursor_lock() = default;
+#endif
+    cursor_lock(const cursor_lock&) = delete;
+    cursor_lock& operator=(const cursor_lock&) = delete;
+    cursor_lock(cursor_lock&&) = delete;
+    cursor_lock& operator=(cursor_lock&&) = delete;
+
+#ifdef Py_GIL_DISABLED
+private:
+    char_cursor* cursor_;
+#endif
 };
 
 char_cursor* cursor_new() {
@@ -266,6 +316,7 @@ struct MatchIteratorObject {
     Py_ssize_t endpos;   // onto each yielded Match's .pos/.endpos
     match_iter_t* cur;   // heap cursor; its text_/prog_ borrow `subject` and the regex
     char_cursor* chars;  // shared UTF-8 walk position handed to every Match this scan yields
+    std::uint64_t steps; // matches yielded, so a step that another thread overtook is told apart
 };
 
 void MatchIterator_dealloc(PyObject* self) {
@@ -469,10 +520,12 @@ void compute_char_spans(const subject_view& sv, const Py_ssize_t* bytes, Py_ssiz
     // finds the cursor ahead of the target and restarts at 0 -- correct, just not accelerated.
     Py_ssize_t byte_at = 0;
     Py_ssize_t chars = 0;
-    const bool resumable = cursor != nullptr && count != 0 && cursor->byte_at <= bytes[order[0]];
-    if (resumable) {
-        byte_at = cursor->byte_at;
-        chars = cursor->chars;
+    if (cursor != nullptr && count != 0) {
+        const cursor_lock held {cursor};
+        if (cursor->byte_at <= bytes[order[0]]) {
+            byte_at = cursor->byte_at;
+            chars = cursor->chars;
+        }
     }
     for (std::size_t k = 0; k < count; ++k) {
         const std::size_t slot   = order[k];
@@ -485,9 +538,12 @@ void compute_char_spans(const subject_view& sv, const Py_ssize_t* bytes, Py_ssiz
     }
     // Publish only a forward move: a restart-from-0 conversion must not rewind the shared walk for
     // the matches that still have it ahead of them.
-    if (cursor != nullptr && byte_at > cursor->byte_at) {
-        cursor->byte_at = byte_at;
-        cursor->chars = chars;
+    if (cursor != nullptr) {
+        const cursor_lock held {cursor};
+        if (byte_at > cursor->byte_at) {
+            cursor->byte_at = byte_at;
+            cursor->chars = chars;
+        }
     }
 }
 
@@ -671,12 +727,18 @@ PyObject* Match_groups(PyObject* self, PyObject* args, PyObject* kwargs) {
     return out;
 }
 
-// The pattern's (name, index) pairs, built on first use (borrowed; null with an exception set).
-PyObject* pattern_group_names(PatternObject* pat) {
+// The pattern's (name, index) pairs, built on first use (borrowed; null with an exception set). Under the
+// Pattern's lock: an allocation can suspend it, so the slot is read again before it is filled.
+PyObject* pattern_group_names_locked(PatternObject* pat) {
     if (pat->group_names != nullptr) {
         return pat->group_names;
     }
-    const auto names = pat->rx->named_groups();
+    std::vector<std::pair<std::string_view, std::size_t>> names;
+    try {  // a throw must not cross the lock
+        names = pat->rx->named_groups();
+    } catch (...) {
+        return set_cpp_error();
+    }
     PyObject* const pairs = PyTuple_New(static_cast<Py_ssize_t>(names.size()));
     if (pairs == nullptr) {
         return nullptr;
@@ -700,6 +762,14 @@ PyObject* pattern_group_names(PatternObject* pat) {
         return pat->group_names;
     }
     pat->group_names = pairs;
+    return pairs;
+}
+
+PyObject* pattern_group_names(PatternObject* pat) {
+    PyObject* pairs = nullptr;
+    REAL_LOCKED_BEGIN(pat)
+    pairs = pattern_group_names_locked(pat);
+    REAL_LOCKED_END
     return pairs;
 }
 
@@ -737,9 +807,9 @@ PyObject* Match_groupdict(PyObject* self, PyObject* args, PyObject* kwargs) {
 // pays nothing here. When spans ARE read, the walk resumes from the scan's shared cursor instead
 // of restarting at byte 0 -- that restart was O(match offset) per match, i.e. quadratic over a
 // non-ASCII scan (measured 11.3 -> 633.2 ms as the subject grew 8x, against 1.6 -> 7.0 for the
-// same loop reading only .group()). Runs under the GIL (every Match method does), so the
-// check-compute-cache is serialized and idempotent; sv is re-derived like group_value.
-int ensure_char_spans(MatchObject* match) {
+// same loop reading only .group()). Under the Match's lock (REAL_LOCKED_BEGIN), so the check-compute-cache is
+// serialized and idempotent; sv is re-derived like group_value.
+int ensure_char_spans_locked(MatchObject* match) {
     if (match->char_ready) {
         return 0;
     }
@@ -752,6 +822,9 @@ int ensure_char_spans(MatchObject* match) {
         && acquire_subject(0, match->subject, &subject) < 0) {
         return -1;
     }
+    if (match->char_ready) {  // acquiring the subject can suspend the lock, and another thread fill the spans
+        return 0;
+    }
     try {
         compute_char_spans(subject.sv, byte_spans(match), char_spans(match),
                            static_cast<std::size_t>(match->nslots), match->cursor);
@@ -761,6 +834,14 @@ int ensure_char_spans(MatchObject* match) {
     }
     match->char_ready = true;
     return 0;
+}
+
+int ensure_char_spans(MatchObject* match) {
+    int status = 0;
+    REAL_LOCKED_BEGIN(match)
+    status = ensure_char_spans_locked(match);
+    REAL_LOCKED_END
+    return status;
 }
 
 // (start, end) as a tuple of two ints. Py_BuildValue parsed its format string on every call; Match.span and
@@ -1468,23 +1549,42 @@ PyObject* MatchIterator_iter(PyObject* self) {
     return Py_NewRef(self);
 }
 
+// Under the iterator's lock. Making the Match allocates, which can suspend the lock (or, with the GIL, run a
+// finalizer that switches threads): another thread may then yield this match and advance the scan. The Match made
+// is kept only when the scan has not moved meanwhile; otherwise the step starts over from where the scan stands.
+PyObject* match_iterator_next_locked(MatchIteratorObject* it) {
+    for (;;) {
+        if (it->cur->exhausted()) {  // not `== match_iter_t {}`: that builds a whole iterator, state and all, per step
+            return nullptr;          // NULL with no exception set => StopIteration
+        }
+        const std::uint64_t step = it->steps;
+        PyObject* obj = nullptr;
+        try {
+            obj = make_match(as_pattern(it->pattern), it->subject, **it->cur, it->pos, it->endpos,
+                             it->chars);
+            if (obj == nullptr) {
+                return nullptr;
+            }
+            if (it->steps != step) {
+                Py_DECREF(obj);
+                continue;
+            }
+            ++(*it->cur);  // advances the lazy scan; may grow the scratch (bad_alloc)
+            ++it->steps;
+        } catch (...) {
+            Py_XDECREF(obj);
+            return set_cpp_error();
+        }
+        return obj;
+    }
+}
+
 PyObject* MatchIterator_iternext(PyObject* self) {
     auto* it = reinterpret_cast<MatchIteratorObject*>(self);
-    if (it->cur->exhausted()) {  // not `== match_iter_t {}`: that builds a whole iterator, state and all, per step
-        return nullptr;                 // NULL with no exception set => StopIteration
-    }
     PyObject* obj = nullptr;
-    try {
-        obj = make_match(as_pattern(it->pattern), it->subject, **it->cur, it->pos, it->endpos,
-                         it->chars);
-        if (obj == nullptr) {
-            return nullptr;
-        }
-        ++(*it->cur);  // advances the lazy scan; may grow the scratch (bad_alloc)
-    } catch (...) {
-        Py_XDECREF(obj);
-        return set_cpp_error();
-    }
+    REAL_LOCKED_BEGIN(it)
+    obj = match_iterator_next_locked(it);
+    REAL_LOCKED_END
     return obj;
 }
 
@@ -1544,6 +1644,7 @@ PyObject* Pattern_finditer(PyObject* self, PyObject* const* args, Py_ssize_t nar
     it->pos = pos;        // char/byte offsets, copied onto each yielded Match's .pos/.endpos
     it->endpos = endpos;
     it->cur = nullptr;
+    it->steps = 0;
     // One shared walk for the whole scan. A null allocation is not an error: every conversion then
     // starts from byte 0, which is exactly the previous behaviour.
     it->chars = sv.char_is_byte ? nullptr : cursor_new();
@@ -2178,9 +2279,12 @@ PyObject* sub_impl(PyObject* self, PyObject* const* args, Py_ssize_t nargs, PyOb
     const bool callable = PyCallable_Check(repl) != 0;
     std::shared_ptr<const std::vector<repl_segment>> segments;
     if (!callable) {
+        REAL_LOCKED_BEGIN(pat)
         if (repl == pat->repl_key) {
             segments = *pat->repl_segments;
-        } else {
+        }
+        REAL_LOCKED_END
+        if (segments == nullptr) {
             try {
                 auto             parsed {std::make_shared<std::vector<repl_segment>>()};
                 std::string_view repl_text;
@@ -2191,13 +2295,18 @@ PyObject* sub_impl(PyObject* self, PyObject* const* args, Py_ssize_t nargs, PyOb
                 }
                 segments = parsed;
                 if (PyUnicode_CheckExact(repl) || PyBytes_CheckExact(repl)) {
+                    // Allocated before the lock, which a throw must not leave held. The previous key is an exact str
+                    // or bytes: releasing it runs no finalizer.
+                    auto fresh {std::make_unique<std::shared_ptr<const std::vector<repl_segment>>>()};
+                    REAL_LOCKED_BEGIN(pat)
                     if (pat->repl_segments == nullptr) {
-                        pat->repl_segments = new std::shared_ptr<const std::vector<repl_segment>>();
+                        pat->repl_segments = fresh.release();
                     }
                     *pat->repl_segments = segments;
                     PyObject* const previous = pat->repl_key;
                     pat->repl_key = Py_NewRef(repl);
                     Py_XDECREF(previous);
+                    REAL_LOCKED_END
                 }
             } catch (...) {
                 return set_cpp_error();
@@ -2360,10 +2469,9 @@ PyObject* Pattern_get_groups(PyObject* self, void*) {
     return PyLong_FromSize_t(as_pattern(self)->rx->group_count());
 }
 // A fresh dict per access, as before (a caller may mutate it), copied from one built on first use.
-PyObject* Pattern_get_groupindex(PyObject* self, void*) {
-    PatternObject* const pat = as_pattern(self);
+PyObject* pattern_group_index_locked(PatternObject* pat) {
     if (pat->group_index == nullptr) {
-        PyObject* const pairs = pattern_group_names(pat);
+        PyObject* const pairs = pattern_group_names_locked(pat);
         if (pairs == nullptr) {
             return nullptr;
         }
@@ -2385,6 +2493,15 @@ PyObject* Pattern_get_groupindex(PyObject* self, void*) {
         }
     }
     return PyDict_Copy(pat->group_index);
+}
+
+PyObject* Pattern_get_groupindex(PyObject* self, void*) {
+    PatternObject* const pat = as_pattern(self);
+    PyObject* index = nullptr;
+    REAL_LOCKED_BEGIN(pat)
+    index = pattern_group_index_locked(pat);
+    REAL_LOCKED_END
+    return index;
 }
 
 PyMethodDef pattern_methods[] = {
@@ -3189,6 +3306,9 @@ PyMODINIT_FUNC PyInit__real() {  // PyMODINIT_FUNC already says extern "C"
     if (module == nullptr) {
         return nullptr;
     }
+    // Safe without the GIL: what the module's objects fill after construction is filled under REAL_LOCKED_BEGIN or
+    // a cursor_lock, and the engine's own caches are synchronized.
+    SCIFORGE_BINDING_NO_GIL(module)
     // Subclass re.error so `except re.error:` catches REAL's errors too (re-compatibility).
     // PyErr_NewException does not steal the base reference. If re is unavailable, fall back
     // to a standalone exception (base = Exception).

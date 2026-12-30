@@ -4,6 +4,7 @@
 import os
 import shutil
 import sys
+import sysconfig
 
 from setuptools import Extension, setup
 from setuptools.command.build_py import build_py
@@ -53,6 +54,11 @@ class build_py_with_headers(build_py):
                     shutil.copy2(os.path.join(root, name), os.path.join(out_dir, name))
 
 
+# A free-threaded CPython (3.14t) has no limited API: the extension is built against its own version, and the module
+# declares that it runs without the GIL. Every other CPython takes the one cp311-abi3 build.
+FREE_THREADED = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
+
+
 class abi3_wheel(bdist_wheel):
     """Forces the stable-ABI tag so one cp311-abi3 wheel serves CPython 3.11+.
 
@@ -67,7 +73,8 @@ class abi3_wheel(bdist_wheel):
 
     def finalize_options(self):
         super().finalize_options()
-        self.py_limited_api = "cp311"
+        if not FREE_THREADED:
+            self.py_limited_api = "cp311"
 
 
 # Compiler flags differ between MSVC and GCC/Clang.
@@ -84,8 +91,8 @@ setup(
             sources=["bindings/python/src/_real.cpp"],
             include_dirs=["include", _sciforge_include()],
             extra_compile_args=compile_args,
-            define_macros=[("Py_LIMITED_API", "0x030B0000")],
-            py_limited_api=True,
+            define_macros=[("REAL_FREE_THREADED", "1")] if FREE_THREADED else [("Py_LIMITED_API", "0x030B0000")],
+            py_limited_api=not FREE_THREADED,
         )
     ],
 )
