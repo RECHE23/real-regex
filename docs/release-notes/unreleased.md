@@ -13,8 +13,18 @@
   the Rust crate and the Go module. **`RELEASING.md`** holds the version policy, the stable surface and the
   correctness record, each wrong answer found in a release on its own line.
 
+## Changed
+
+- **`import real` refuses an extension built from other headers than the package's**, naming both versions: an
+  in-place build left from another version answered with the old engine. `real._real.version` names it.
+- The include guards and the `\file` of each header name its path under `include/` (`REAL_CORE_PROGRAM_HPP`); the
+  guards are internal.
+
 ## Development
 
 - `SECURITY.md` states the threat model: malformed input, cost, wrong answers, threads.
 - CI pins SciForge 2026.12.1, opens each workflow with a read-only token, checks that no commit credits an AI tool
   (`tools/check_commits.sh`), and builds the tests with `-Wsign-conversion`.
+- `make headers-alone` compiles each public header alone under Clang and GCC, in the commit tier; `make test-gcc`,
+  `make actionlint` and `make python` are the family's names for `test-gcc-or-skip`, `check-workflows` and
+  `python-build`, which stay.
