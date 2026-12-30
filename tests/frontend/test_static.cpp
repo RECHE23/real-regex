@@ -194,6 +194,10 @@ TEST(static_vec_overflow_throws)
   v.push_back(2);
   EXPECT_THROWS(v.push_back(3), std::length_error);
   EXPECT_THROWS(v.assign(3, 0), std::length_error);
+  EXPECT_THROWS(v.ensure_size(3), std::length_error);
+  EXPECT_THROWS(v.push_back(3), real::error); // the library's root takes it too
+  EXPECT_THROWS(v.assign(3, 0), real::size_error);
+  EXPECT_THROWS(v.ensure_size(3), real::error);
   v.assign(1, 9);
   EXPECT_EQ(v.size(), 1U);
   EXPECT_EQ(v[0], 9);

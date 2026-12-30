@@ -80,7 +80,7 @@ namespace real {
      * \brief Fixed-capacity vector backed by an inline array (no heap): the subset of `std::vector` the
      *        Pike VM uses, for the static storage mode.
      *
-     * \ref static_storage bounds every engine container from its measure pass, so the `length_error`
+     * \ref static_storage bounds every engine container from its measure pass, so the `size_error`
      * guards are an unreachable safety net (hence absent from run-time coverage).
      *
      * \tparam T   Element type.
@@ -107,12 +107,12 @@ namespace real {
       /*!
        * \brief Appends \p value.
        * \param[in] value The element to append.
-       * \throws std::length_error if the capacity `Cap` is exceeded.
+       * \throws size_error if the capacity `Cap` is exceeded.
        */
       constexpr void push_back(const T& value)
       {
         if (size_ == Cap) {
-          throw std::length_error("static_vec overflow");
+          throw size_error("static_vec overflow");
         }
         data_[size_] = value;
         ++size_;
@@ -130,13 +130,13 @@ namespace real {
        * \brief Resizes to \p count copies of \p value.
        * \param[in] count Number of elements.
        * \param[in] value The value to fill with.
-       * \throws std::length_error if \p count exceeds the capacity `Cap`.
+       * \throws size_error if \p count exceeds the capacity `Cap`.
        */
       constexpr void assign(std::size_t count,
                             const T&    value)
       {
         if (count > Cap) {
-          throw std::length_error("static_vec overflow");
+          throw size_error("static_vec overflow");
         }
         for (std::size_t i = 0; i < count; ++i) {
           data_[i] = value;
@@ -153,7 +153,7 @@ namespace real {
        * may already be sized to \c slot_count before a span write.
        *
        * \param[in] count Minimum size.
-       * \throws std::length_error if \p count exceeds the capacity `Cap`.
+       * \throws size_error if \p count exceeds the capacity `Cap`.
        */
       constexpr void ensure_size(std::size_t count)
       {
@@ -161,7 +161,7 @@ namespace real {
           return;
         }
         if (count > Cap) {
-          throw std::length_error("static_vec overflow");
+          throw size_error("static_vec overflow");
         }
         size_ = count;
       }

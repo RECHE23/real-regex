@@ -304,6 +304,8 @@ TEST(a_progress_is_bound_to_its_dfa_and_its_text)
   EXPECT_THROWS((void)other.munch(std::string_view {"aaaa"}, 0, progress), std::invalid_argument);
   EXPECT_THROWS((void)d.munch(std::string_view {"aa"}, 0, progress), std::invalid_argument);
   EXPECT_THROWS((void)d.munch(std::string_view {"aaa"}, 4, progress), std::invalid_argument);
+  EXPECT_THROWS((void)d.munch(std::string_view {"aaa"}, 4, progress), real::error); // the library's root takes it too
+  EXPECT_THROWS((void)d.munch(std::string_view {"aaa"}, 4, progress), real::argument_error);
   const real::dfa_munch longer {d.munch(std::string_view {"aaaab"}, 0, progress)};
   EXPECT(longer.match && longer.match->length == 4U && !longer.more_text_may_change);
   progress.reset();

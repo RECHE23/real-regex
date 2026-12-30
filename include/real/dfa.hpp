@@ -928,7 +928,7 @@ namespace real {
 
   namespace detail {
     /*!
-     * \brief Throws the std::invalid_argument a misused dfa_munch_memo raises, out of line so the throw
+     * \brief Throws the \ref argument_error a misused dfa_munch_memo raises, out of line so the throw
      *        does not weigh on the per-token match that checks for it.
      * \param[in] what The message.
      */
@@ -936,7 +936,7 @@ namespace real {
     REAL_COLD
     inline void dfa_memo_misuse(const char* what)
     {
-      throw std::invalid_argument(what);
+      throw argument_error(what);
     }
   } // namespace detail
 
@@ -1109,7 +1109,7 @@ namespace real {
      * \param[in]     offset  Where this munch starts (at most `subject.size()`).
      * \param[in,out] memo    The subject's memo (see \ref dfa_munch_memo).
      * \return The winning rule index and byte length, or `std::nullopt` if nothing non-empty matches.
-     * \throws std::invalid_argument If \p memo was made for a subject of another length, was used with
+     * \throws argument_error If \p memo was made for a subject of another length, was used with
      *         another DFA, or \p offset lies beyond \p subject.
      */
     [[nodiscard]]
@@ -1135,7 +1135,7 @@ namespace real {
      * \param[in]     offset  Where this munch starts (at most `subject.size()`).
      * \param[in,out] memo    The subject's memo (see \ref dfa_munch_memo).
      * \return The munch and whether more text may change it.
-     * \throws std::invalid_argument As \ref match(std::string_view, std::size_t, dfa_munch_memo&) const.
+     * \throws argument_error As \ref match(std::string_view, std::size_t, dfa_munch_memo&) const.
      */
     [[nodiscard]] dfa_munch munch(std::string_view subject,
                                   std::size_t      offset,
@@ -1164,7 +1164,7 @@ namespace real {
      * \param[in]     offset   Where the munch starts: the same with one \p progress until it is final or reset.
      * \param[in,out] progress Where the munch stood (fresh before the first).
      * \return The munch and whether more text may change it.
-     * \throws std::invalid_argument If \p progress was used with another DFA, or the subject past \p offset is
+     * \throws argument_error If \p progress was used with another DFA, or the subject past \p offset is
      *         shorter than \p progress has read.
      */
     [[nodiscard]] dfa_munch munch(std::string_view    subject,
@@ -1434,7 +1434,7 @@ namespace real {
      * \param[in]     offset  Where the walk starts.
      * \param[in,out] memo    The subject's memo.
      * \return The walk.
-     * \throws std::invalid_argument If \p memo belongs to another subject or DFA, or \p offset is past it.
+     * \throws argument_error If \p memo belongs to another subject or DFA, or \p offset is past it.
      */
     REAL_ALWAYS_INLINE
     walk_end memo_walk(std::string_view subject,

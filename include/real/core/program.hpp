@@ -20,6 +20,7 @@
 #include <exception>
 #include <limits>
 #include <span>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -172,7 +173,8 @@ namespace real {
 
   /*!
    * \brief What every exception REAL throws of its own is, beside the standard one it derives from: one handler,
-   *        `catch (const real::error&)`, takes a rejected pattern (\ref regex_error) and one no DFA holds (`dfa_error`).
+   *        `catch (const real::error&)`, takes a rejected pattern (\ref regex_error), one no DFA holds (`dfa_error`),
+   *        and a misused argument or a full container (\ref argument_error, \ref size_error).
    */
   class error
   {
@@ -286,6 +288,32 @@ namespace real {
     std::size_t position_; //!< Offset in the pattern text.
     error_kind  kind_;     //!< Malformed (syntax) vs unsupported-by-REAL.
   };
+
+  /*!
+   * \brief The standard exception `Std`, a \ref error too: a handler of either takes it.
+   * \tparam Std A standard exception built from a message.
+   */
+  template <typename Std>
+  class tagged : public Std, public error
+  {
+  public:
+
+    using Std::Std;
+
+    /*!
+     * \brief The message, for both bases.
+     * \return The message, as `Std::what` gives it.
+     */
+    [[nodiscard]] const char* what() const noexcept override
+    {
+      return Std::what();
+    }
+  };
+
+  // Not the standard names: a class derived from tagged<std::invalid_argument> would read `invalid_argument` as the
+  // standard class, its base's own name for itself.
+  using argument_error = tagged<std::invalid_argument>; //!< An argument outside what the function takes.
+  using size_error     = tagged<std::length_error>;     //!< A size past a container's capacity.
 
   namespace detail {
 
