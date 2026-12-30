@@ -36,6 +36,7 @@ vendor: ## Snapshot the engine sources into vendor/ so the crate builds standalo
 	mkdir -p vendor/include vendor/c
 	cp -R $(ROOT)/include/real vendor/include/
 	cp $(ROOT)/bindings/c/real_capi.h $(ROOT)/bindings/c/real_capi.cpp vendor/c/
+	cp $(ROOT)/NOTICE vendor/NOTICE
 
 publish-check: vendor ## Vendor, then let `cargo publish --dry-run` COMPILE the packaged tarball, INCLUDING the quickstart example (the real gate)
 	cargo publish --dry-run --allow-dirty

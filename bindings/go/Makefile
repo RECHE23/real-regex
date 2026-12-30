@@ -20,6 +20,7 @@ vendor: ## Regenerate vendor_include/ and the vendored C-ABI shim FROM the sourc
 	rm -rf vendor_include
 	mkdir -p vendor_include
 	cp -R $(ROOT)/include/real vendor_include/
+	cp $(ROOT)/NOTICE vendor_include/NOTICE
 	cp $(ROOT)/bindings/c/real_capi.h $(ROOT)/bindings/c/real_capi.cpp .
 
 # Compare include/ + bindings/c against the committed vendor copy. Does NOT
@@ -42,12 +43,13 @@ check-vendor: ## Fails if the vendored tree has drifted from include/ + bindings
 	 fi; \
 	 if ! diff -rq "$$tmp/real" vendor_include/real >/dev/null \
 	    || ! diff -q "$$tmp/real_capi.h" real_capi.h >/dev/null \
-	    || ! diff -q "$$tmp/real_capi.cpp" real_capi.cpp >/dev/null; then \
-	   echo "check-vendor: FAILED -- $$exp headers + 2 shim files compared; vendored tree is stale"; \
+	    || ! diff -q "$$tmp/real_capi.cpp" real_capi.cpp >/dev/null \
+	    || ! diff -q $(ROOT)/NOTICE vendor_include/NOTICE >/dev/null; then \
+	   echo "check-vendor: FAILED -- $$exp headers + 2 shim files + NOTICE compared; vendored tree is stale"; \
 	   echo "  run 'make go-vendor' and commit"; \
 	   exit 1; \
 	 fi; \
-	 echo "check-vendor: OK -- $$exp headers + 2 shim files compared"
+	 echo "check-vendor: OK -- $$exp headers + 2 shim files + NOTICE compared"
 
 clean: ## Remove build artifacts (NOT vendor_include -- that is committed, not generated-and-discarded)
 	go clean

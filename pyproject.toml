@@ -13,7 +13,7 @@ description = "REAL — linear-time (ReDoS-safe) regex engine with an re-compati
 readme = "bindings/python/README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "René Chenard" }]
 keywords = ["regex", "regular-expression", "redos", "linear-time", "re"]
 classifiers = [

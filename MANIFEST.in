@@ -4,5 +4,5 @@ graft include
 recursive-include bindings/python/src *.cpp
 recursive-include bindings/python/tests *.py
 include bindings/python/real/py.typed
-include README.md LICENSE
+include README.md LICENSE NOTICE RELEASING.md
 include bindings/python/README.md
