@@ -290,30 +290,44 @@ namespace real {
   };
 
   /*!
-   * \brief The standard exception `Std`, a \ref error too: a handler of either takes it.
-   * \tparam Std A standard exception built from a message.
+   * \brief An argument outside what the function takes: a `std::invalid_argument` and a \ref error, so a handler
+   *        of either takes it.
    */
-  template <typename Std>
-  class tagged : public Std, public error
+  class argument_error : public std::invalid_argument, public error
   {
   public:
 
-    using Std::Std;
+    using std::invalid_argument::invalid_argument;
 
     /*!
      * \brief The message, for both bases.
-     * \return The message, as `Std::what` gives it.
+     * \return The message, as `std::invalid_argument::what` gives it.
      */
     [[nodiscard]] const char* what() const noexcept override
     {
-      return Std::what();
+      return std::invalid_argument::what();
     }
   };
 
-  // Not the standard names: a class derived from tagged<std::invalid_argument> would read `invalid_argument` as the
-  // standard class, its base's own name for itself.
-  using argument_error = tagged<std::invalid_argument>; //!< An argument outside what the function takes.
-  using size_error     = tagged<std::length_error>;     //!< A size past a container's capacity.
+  /*!
+   * \brief A size past a container's capacity: a `std::length_error` and a \ref error, so a handler of either
+   *        takes it.
+   */
+  class size_error : public std::length_error, public error
+  {
+  public:
+
+    using std::length_error::length_error;
+
+    /*!
+     * \brief The message, for both bases.
+     * \return The message, as `std::length_error::what` gives it.
+     */
+    [[nodiscard]] const char* what() const noexcept override
+    {
+      return std::length_error::what();
+    }
+  };
 
   namespace detail {
 

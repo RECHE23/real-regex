@@ -51,7 +51,9 @@ real::error:
   ~error: defaulted
 real::regex_error:
   publish_all: exception surface; kind/what/position are the whole type
-real::tagged:
+real::argument_error:
+  publish_all: what() is its one member; its constructors are the standard type's
+real::size_error:
   publish_all: what() is its one member; its constructors are the standard type's
 real::limits:
   publish_all: six public fields -- the limits of one pattern

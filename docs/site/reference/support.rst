@@ -13,8 +13,8 @@ call, as SECURITY.md advises a service compiling patterns it did not write),
 every rejection raises -- never a silent divergence), and ``error``, the base
 it shares with ``dfa_error``, ``argument_error`` and ``size_error``:
 ``catch (const real::error&)`` takes every exception REAL throws of its own.
-``argument_error`` and ``size_error`` are ``tagged`` standard exceptions, so a
-handler of ``std::invalid_argument`` or ``std::length_error`` still takes them.
+``argument_error`` and ``size_error`` are also a ``std::invalid_argument`` and
+a ``std::length_error``, so a handler of the standard type still takes them.
 Data types: no runtime cost of their own.
 
 The everyday flags are ``icase``, ``multiline``, ``dotall``, ``ascii`` and
@@ -48,15 +48,13 @@ Interface
    :project: real
    :members:
 
-.. doxygenclass:: real::tagged
+.. doxygenclass:: real::argument_error
    :project: real
    :members:
 
-.. doxygentypedef:: real::argument_error
+.. doxygenclass:: real::size_error
    :project: real
-
-.. doxygentypedef:: real::size_error
-   :project: real
+   :members:
 
 .. doxygenenum:: real::error_kind
    :project: real
